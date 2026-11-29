@@ -1,0 +1,120 @@
+page {
+  background-color: #F6F4EF;
+}
+
+.login-page {
+  min-height: 100vh;
+  background-color: #F6F4EF;
+  padding: 176rpx 60rpx 88rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-body {
+  width: 100%;
+}
+
+.brand-logo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 64rpx;
+}
+
+.brand-logo {
+  width: 176rpx;
+  height: 152rpx;
+  display: block;
+}
+
+.input-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 28rpx;
+}
+
+.g-field {
+  background-color: #FCFBF8;
+  border: 2rpx solid #E2DDD3;
+  border-radius: 22rpx;
+  padding: 0 32rpx;
+  height: 98rpx;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.g-field-focus {
+  border-color: #2F423C;
+  background-color: #FFFFFF;
+}
+
+.g-input {
+  width: 100%;
+  height: 94rpx;
+  line-height: 94rpx;
+  font-size: 30rpx;
+  color: #222524;
+}
+
+.g-placeholder {
+  color: #A09C93;
+  font-size: 28rpx;
+}
+
+.captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.captcha-field {
+  flex: 1;
+}
+
+.captcha-img {
+  width: 200rpx;
+  height: 98rpx;
+  border-radius: 22rpx;
+  border: 2rpx solid #E2DDD3;
+  background-color: #FFFFFF;
+}
+
+.captcha-refresh {
+  width: 160rpx;
+  height: 98rpx;
+  line-height: 94rpx;
+  text-align: center;
+  border-radius: 22rpx;
+  border: 2rpx solid #DDD7CB;
+  background-color: #FCFBF8;
+  color: #2F423C;
+  font-size: 26rpx;
+}
+
+.error-text {
+  margin-top: 24rpx;
+  padding: 0 8rpx;
+  font-size: 24rpx;
+  color: #A65446;
+  line-height: 1.5;
+}
+
+.submit-btn {
+  margin-top: 56rpx;
+  width: 100%;
+  background-color: #E5E2DC;
+  color: #222524;
+  border: 2rpx solid #D6D2C9;
+  letter-spacing: 1rpx;
+}
+
+.submit-btn:active {
+  background-color: #D9D5CD;
+}
+
+.submit-btn[disabled] {
+  background-color: #EEECE6 !important;
+  color: #A09C93 !important;
+  border-color: #E4E0D8 !important;
+}

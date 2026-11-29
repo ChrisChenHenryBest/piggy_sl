@@ -1,0 +1,448 @@
+page {
+  height: 100%;
+  background-color: #F6F4EF;
+}
+
+.home-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #F6F4EF;
+  padding: 0 32rpx;
+}
+
+/* 自定义顶部导航栏 */
+.custom-nav {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 12rpx;
+  flex-shrink: 0;
+}
+
+.nav-pig-logo {
+  width: 72rpx;
+  height: 62rpx;
+  display: block;
+}
+
+/* 上方下拉框、start/end 开关与退出按钮 */
+.top-section {
+  padding: 24rpx 0 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  flex-shrink: 0;
+}
+
+.flow-picker {
+  flex: 1;
+  min-width: 0;
+}
+
+.flow-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 74rpx;
+  padding: 0 22rpx 0 24rpx;
+  background-color: #FCFBF8;
+  border: 2rpx solid #D8D2C7;
+  border-radius: 16rpx;
+}
+
+.flow-select:active {
+  background-color: #F1EEE7;
+  border-color: #2F423C;
+}
+
+.flow-select-text {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #222524;
+  letter-spacing: 0.3rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flow-chevron {
+  width: 12rpx;
+  height: 12rpx;
+  margin-left: 14rpx;
+  border-right: 3rpx solid #6E6C66;
+  border-bottom: 3rpx solid #6E6C66;
+  transform: rotate(45deg) translateY(-4rpx);
+  flex-shrink: 0;
+}
+
+/* start / end 北欧简约分段开关 */
+.stage-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 196rpx;
+  height: 74rpx;
+  padding: 6rpx;
+  background-color: #EAE6DD;
+  border: 2rpx solid #D8D2C7;
+  border-radius: 16rpx;
+  flex-shrink: 0;
+}
+
+.stage-thumb {
+  position: absolute;
+  top: 6rpx;
+  left: 6rpx;
+  width: calc(50% - 6rpx);
+  height: calc(100% - 12rpx);
+  background-color: #2F423C;
+  border-radius: 11rpx;
+  transition: transform 0.22s ease;
+  z-index: 1;
+}
+
+.stage-thumb-end {
+  transform: translateX(100%);
+}
+
+.stage-option {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #6E6C66;
+  letter-spacing: 0.4rpx;
+  transition: color 0.2s ease;
+}
+
+.stage-option-active {
+  color: #F6F4EF;
+}
+
+.logout-icon-btn {
+  width: 68rpx;
+  height: 74rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logout-icon-hover {
+  opacity: 0.65;
+  transform: scale(0.94);
+}
+
+.logout-icon-img {
+  width: 54rpx;
+  height: 54rpx;
+  border-radius: 50%;
+  display: block;
+}
+
+/* 上下两条分割线 */
+.divider {
+  height: 2rpx;
+  width: 100%;
+  background-color: #DED9CE;
+  flex-shrink: 0;
+}
+
+/* 中间滚动列表区域 */
+.list-scroll {
+  flex: 1;
+  height: 0;
+  width: 100%;
+}
+
+.list-body {
+  padding: 20rpx 0 28rpx;
+}
+
+.state-box {
+  padding: 120rpx 24rpx;
+  text-align: center;
+}
+
+.state-text {
+  font-size: 26rpx;
+  color: #8C887F;
+}
+
+.error-msg {
+  font-size: 25rpx;
+  color: #A65446;
+  margin-bottom: 16rpx;
+  line-height: 1.6;
+}
+
+.error-detail {
+  font-size: 21rpx;
+  color: #8C887F;
+  margin-bottom: 28rpx;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+  padding: 0 12rpx;
+}
+
+.retry-btn {
+  display: inline-block;
+  min-width: 180rpx;
+}
+
+/* 列表卡片项（北欧极简暖白卡片） */
+.instance-item {
+  background-color: #FCFBF8;
+  border: 2rpx solid #E8E3DA;
+  border-radius: 22rpx;
+  padding: 28rpx 28rpx;
+  margin-bottom: 20rpx;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.instance-item-expanded {
+  background-color: #FFFFFF;
+  border-color: #CFC8BC;
+}
+
+.instance-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.instance-left {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Title: taskName + PlanTime */
+.instance-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10rpx 16rpx;
+  margin-bottom: 14rpx;
+}
+
+.title-name {
+  font-size: 29rpx;
+  font-weight: 500;
+  color: #222524;
+  word-break: break-all;
+}
+
+.title-plan {
+  font-size: 23rpx;
+  color: #5C5A54;
+}
+
+/* Subtitle: 状态灯 + 状态名 + 起止时间 */
+.instance-subtitle {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.status-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.status-lamp {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.lamp-gray {
+  background-color: #9B978E;
+}
+
+.lamp-green {
+  background-color: #3D8B5E;
+}
+
+.lamp-red {
+  background-color: #C95248;
+}
+
+.status-text {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #3E3D39;
+}
+
+.time-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6rpx 18rpx;
+  font-size: 22rpx;
+  color: #7A7770;
+  line-height: 1.45;
+}
+
+.time-item {
+  white-space: nowrap;
+}
+
+/* 右侧 detail 入口 */
+.instance-right {
+  flex-shrink: 0;
+  padding: 12rpx 4rpx 12rpx 12rpx;
+}
+
+.detail-trigger {
+  font-size: 25rpx;
+  color: #6E6C66;
+  letter-spacing: 0.4rpx;
+}
+
+/* 展开后的明细区 */
+.detail-panel {
+  margin-top: 24rpx;
+  padding-top: 22rpx;
+  border-top: 2rpx solid #EFECE5;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.detail-instance-row {
+  padding: 14rpx 18rpx;
+  background-color: #F4F1EA;
+  border: 2rpx solid #E6E1D8;
+  border-radius: 12rpx;
+}
+
+.detail-instance-val {
+  display: block;
+  font-size: 22rpx;
+  color: #3E3D39;
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+.detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.detail-action-btn {
+  margin: 0;
+  padding: 0 14rpx;
+  height: 64rpx;
+  line-height: 62rpx;
+  border-radius: 14rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: 0.2rpx;
+  border: 2rpx solid transparent;
+}
+
+.detail-action-btn::after {
+  border: none;
+}
+
+.detail-btn-rerun {
+  flex: 1.45;
+  background-color: #2F423C;
+  color: #F6F4EF;
+}
+
+.detail-btn-rerun:active {
+  background-color: #23332E;
+}
+
+.detail-btn-rerun[disabled] {
+  background-color: #B7B2A8 !important;
+  color: #F6F4EF !important;
+}
+
+.detail-btn-success {
+  flex: 1.05;
+  background-color: #E6ECE8;
+  border-color: #D2DDD6;
+  color: #2F423C;
+}
+
+.detail-btn-success:active {
+  background-color: #D8E3DC;
+}
+
+.detail-btn-stop {
+  flex: 0.85;
+  background-color: #F1E7E4;
+  border-color: #E2CFC9;
+  color: #8F4B3E;
+}
+
+.detail-btn-stop:active {
+  background-color: #E8D9D4;
+}
+
+.footer-status {
+  text-align: center;
+  padding: 20rpx 0 12rpx;
+}
+
+.bottom-safe {
+  height: calc(28rpx + env(safe-area-inset-bottom));
+  flex-shrink: 0;
+}
+
+/* 微笑猪头成功提示弹窗（北欧简约暖白卡片） */
+.pig-toast-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(34, 37, 36, 0.16);
+}
+
+.pig-toast-card {
+  min-width: 300rpx;
+  padding: 40rpx 48rpx 34rpx;
+  background-color: #FCFBF8;
+  border: 2rpx solid #DDD7CB;
+  border-radius: 28rpx;
+  box-shadow: 0 16rpx 40rpx rgba(34, 37, 36, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.pig-toast-img {
+  width: 132rpx;
+  height: 104rpx;
+  display: block;
+}
+
+.pig-toast-text {
+  font-size: 27rpx;
+  font-weight: 500;
+  color: #222524;
+  letter-spacing: 0.4rpx;
+}

@@ -1,0 +1,72 @@
+<view class="login-page">
+  <view class="login-body">
+    <view class="brand-logo-wrap">
+      <image class="brand-logo" src="/assets/icons/pig-logo.png" mode="aspectFit" />
+    </view>
+
+    <view class="input-stack">
+      <view class="g-field {{focusField === 'username' ? 'g-field-focus' : ''}}">
+        <input
+          class="g-input"
+          type="text"
+          placeholder="Account"
+          placeholder-class="g-placeholder"
+          value="{{username}}"
+          bindinput="onUsernameInput"
+          bindfocus="onFocusUsername"
+          bindblur="onBlurField"
+          confirm-type="next"
+        />
+      </view>
+
+      <view class="g-field {{focusField === 'password' ? 'g-field-focus' : ''}}">
+        <input
+          class="g-input"
+          password="true"
+          placeholder="Password"
+          placeholder-class="g-placeholder"
+          value="{{password}}"
+          bindinput="onPasswordInput"
+          bindfocus="onFocusPassword"
+          bindblur="onBlurField"
+          confirm-type="done"
+          bindconfirm="onSubmitLogin"
+        />
+      </view>
+
+      <view class="captcha-row" wx:if="{{needCaptcha}}">
+        <view class="g-field captcha-field {{focusField === 'captcha' ? 'g-field-focus' : ''}}">
+          <input
+            class="g-input"
+            type="text"
+            placeholder="Captcha"
+            placeholder-class="g-placeholder"
+            value="{{captcha}}"
+            bindinput="onCaptchaInput"
+            bindfocus="onFocusCaptcha"
+            bindblur="onBlurField"
+          />
+        </view>
+        <image
+          wx:if="{{captchaImgUrl}}"
+          class="captcha-img"
+          src="{{captchaImgUrl}}"
+          mode="aspectFit"
+          bindtap="refreshCaptcha"
+        />
+        <view wx:else class="captcha-refresh" bindtap="refreshCaptcha">Get</view>
+      </view>
+    </view>
+
+    <view class="error-text" wx:if="{{errorMsg}}">{{errorMsg}}</view>
+
+    <button
+      class="btn-primary submit-btn"
+      loading="{{loading}}"
+      disabled="{{loading}}"
+      bindtap="onSubmitLogin"
+    >
+      {{loading ? 'Signing in...' : 'Sign In'}}
+    </button>
+  </view>
+</view>

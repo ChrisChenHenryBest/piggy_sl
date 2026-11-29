@@ -1,0 +1,177 @@
+/* 北欧简约风设计规范 (Nordic Minimalism)
+ * 配色：燕麦白 #F6F4EF · 暖白卡片 #FCFBF8 · 砂石线 #E6E1D8 · 松木墨绿 #2F423C · 深炭字 #222524
+ */
+page {
+  background-color: #F6F4EF;
+  color: #222524;
+  font-size: 28rpx;
+  line-height: 1.6;
+  letter-spacing: 0.8rpx;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Avenir Next", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, input, button, scroll-view {
+  box-sizing: border-box;
+}
+
+.page-container {
+  min-height: 100vh;
+  background-color: #F6F4EF;
+  padding: 36rpx 36rpx calc(64rpx + env(safe-area-inset-bottom));
+}
+
+.card {
+  background-color: #FCFBF8;
+  border-radius: 28rpx;
+  padding: 36rpx;
+  margin-bottom: 28rpx;
+  border: 2rpx solid #E6E1D8;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #222524;
+  letter-spacing: 1rpx;
+  margin-bottom: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.muted {
+  color: #6E6C66;
+  font-size: 24rpx;
+}
+
+.subtle {
+  color: #9B978E;
+  font-size: 22rpx;
+}
+
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0;
+}
+
+/* 极简自然色调标签 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 400;
+  line-height: 1.25;
+  background-color: #EFECE5;
+  color: #5C5A54;
+}
+
+.badge-accent {
+  background-color: #E6ECE8;
+  color: #2F423C;
+}
+
+/* 北欧克制感主按钮：深松木墨绿 */
+.btn-primary {
+  background-color: #2F423C;
+  color: #F6F4EF;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+  height: 92rpx;
+  line-height: 92rpx;
+  padding: 0 40rpx;
+  text-align: center;
+  border: none;
+  margin: 0;
+}
+
+.btn-primary::after {
+  border: none;
+}
+
+.btn-primary:active {
+  background-color: #23332E;
+}
+
+.btn-primary[disabled] {
+  background-color: #D5D0C7 !important;
+  color: #8F8B82 !important;
+}
+
+/* 次级按钮：亚麻浅灰底 */
+.btn-tonal {
+  background-color: #EFECE5;
+  color: #222524;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  font-weight: 400;
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0 32rpx;
+  border: none;
+  margin: 0;
+}
+
+.btn-tonal::after {
+  border: none;
+}
+
+.btn-tonal:active {
+  background-color: #E5E0D6;
+}
+
+/* 描边按钮：极细暖石边 */
+.btn-outline {
+  background-color: transparent;
+  color: #222524;
+  border: 2rpx solid #D5CFC4;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  font-weight: 400;
+  padding: 0 32rpx;
+  height: 76rpx;
+  line-height: 72rpx;
+  margin: 0;
+}
+
+.btn-outline::after {
+  border: none;
+}
+
+.btn-outline:active {
+  background-color: #EFECE5;
+}
+
+.btn-chip {
+  margin: 0;
+  padding: 0 24rpx;
+  height: 54rpx;
+  line-height: 52rpx;
+  font-size: 22rpx;
+  font-weight: 400;
+  border-radius: 999rpx;
+  background-color: #EFECE5;
+  color: #3E3D39;
+  border: none;
+}
+
+.btn-chip::after {
+  border: none;
+}
+
+.btn-chip:active {
+  background-color: #E4DFD5;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 92rpx 32rpx;
+  color: #8C887F;
+  font-size: 26rpx;
+}

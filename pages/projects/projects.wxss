@@ -1,0 +1,64 @@
+.search-bar {
+  display: flex;
+  align-items: center;
+  background-color: #FCFBF8;
+  border: 2rpx solid #E2DDD3;
+  border-radius: 999rpx;
+  padding: 0 32rpx;
+  height: 88rpx;
+  margin-bottom: 32rpx;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #222524;
+}
+
+.search-placeholder {
+  color: #A09C93;
+}
+
+.search-clear {
+  font-size: 24rpx;
+  color: #6E6C66;
+  padding-left: 16rpx;
+}
+
+.project-list-card {
+  padding: 8rpx 36rpx;
+}
+
+.project-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 28rpx 0;
+  border-bottom: 2rpx solid #EFECE5;
+}
+
+.project-row:last-child {
+  border-bottom: none;
+}
+
+.project-row:active {
+  opacity: 0.65;
+}
+
+.project-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #222524;
+}
+
+.row-arrow {
+  font-size: 34rpx;
+  color: #ACA79E;
+  flex-shrink: 0;
+}

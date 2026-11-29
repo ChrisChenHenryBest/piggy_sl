@@ -1,0 +1,139 @@
+<view class="page-container">
+  <view class="card">
+    <view class="profile-row">
+      <view class="g-avatar">{{avatarText}}</view>
+      <view class="profile-meta">
+        <view class="profile-name">{{accountInfo.nickname || userInfo.userName || 'Signed In'}}</view>
+        <view class="muted" style="margin-top: 6rpx;">{{userInfo.tenantName || '-'}}</view>
+      </view>
+      <button class="btn-chip" bindtap="onLogout">Sign Out</button>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">
+      <text>Task Attributes</text>
+      <view class="title-actions" wx:if="{{matchedTask}}">
+        <button class="btn-chip" bindtap="onToggleTaskJson">
+          {{showTaskJson ? 'List' : 'JSON'}}
+        </button>
+        <button class="btn-chip" style="margin-left: 12rpx;" bindtap="onCopyTaskJson">Copy</button>
+      </view>
+    </view>
+
+    <view class="search-row">
+      <input
+        class="task-input"
+        type="text"
+        placeholder="Enter taskName"
+        placeholder-class="task-placeholder"
+        value="{{searchKeyword}}"
+        bindinput="onKeywordInput"
+        confirm-type="search"
+        bindconfirm="onSearchTask"
+      />
+      <button
+        class="btn-primary search-btn"
+        loading="{{taskLoading}}"
+        disabled="{{taskLoading}}"
+        bindtap="onSearchTask"
+      >
+        Search
+      </button>
+    </view>
+
+    <view class="status-line subtle" wx:if="{{taskStatusText}}">
+      {{taskStatusText}}
+    </view>
+
+    <view class="error-line" wx:if="{{taskError}}">
+      <text>{{taskError}}</text>
+    </view>
+
+    <view class="kv-list" wx:if="{{matchedTask && !showTaskJson}}">
+      <view class="kv-item kv-inline" wx:for="{{taskAttrs}}" wx:key="key">
+        <text class="kv-key mono">{{item.key}}</text>
+        <text class="kv-val kv-right mono" user-select="true">{{item.value}}</text>
+      </view>
+    </view>
+
+    <scroll-view scroll-x="true" class="code-surface" wx:if="{{matchedTask && showTaskJson}}">
+      <text class="code-surface-pre mono" user-select="true">{{taskJsonText}}</text>
+    </scroll-view>
+  </view>
+
+  <view class="card">
+    <view class="section-title" style="margin-bottom: {{showCookie ? '24rpx' : '0'}};">
+      <text>Cookie ({{cookieEntries.length}})</text>
+      <view class="title-actions">
+        <button class="btn-chip" bindtap="onToggleCookie">{{showCookie ? 'Hide' : 'Show'}}</button>
+        <button class="btn-chip" style="margin-left: 12rpx;" bindtap="onCopyCookieHeader">Copy</button>
+      </view>
+    </view>
+
+    <view class="kv-list" wx:if="{{showCookie}}">
+      <view wx:if="{{!cookieEntries.length}}" class="muted">None</view>
+      <view class="kv-item" wx:for="{{cookieEntries}}" wx:key="name">
+        <view class="kv-key">{{item.name}}</view>
+        <text class="kv-val mono" user-select="true">{{item.value}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title" style="margin-bottom: {{showSession ? '24rpx' : '0'}};">
+      <text>Session</text>
+      <view class="title-actions">
+        <button class="btn-chip" bindtap="onToggleSession">{{showSession ? 'Hide' : 'Show'}}</button>
+        <button class="btn-chip" style="margin-left: 12rpx;" loading="{{checking}}" bindtap="onRefreshSession">Refresh</button>
+      </view>
+    </view>
+
+    <block wx:if="{{showSession}}">
+      <view class="kv-list">
+        <view class="kv-item kv-inline" wx:for="{{sessionFields}}" wx:key="label">
+          <text class="kv-key">{{item.label}}</text>
+          <text class="kv-val kv-right" user-select="true">{{item.value}}</text>
+        </view>
+      </view>
+
+      <view class="sub-actions">
+        <button class="btn-chip" bindtap="onToggleSessionJson">
+          {{showSessionJson ? 'Hide JSON' : 'View JSON'}}
+        </button>
+        <button class="btn-chip" style="margin-left: 12rpx;" bindtap="onCopySessionJson">Copy JSON</button>
+      </view>
+
+      <scroll-view scroll-x="true" class="code-surface" wx:if="{{showSessionJson}}">
+        <text class="code-surface-pre mono" user-select="true">{{sessionJsonText}}</text>
+      </scroll-view>
+    </block>
+  </view>
+
+  <view class="card" wx:if="{{loginTrace.length}}">
+    <view class="section-title" style="margin-bottom: {{showTrace ? '24rpx' : '0'}};">
+      <text>Set-Cookie Log</text>
+      <button class="btn-chip" bindtap="onToggleTrace">{{showTrace ? 'Hide' : 'Show'}}</button>
+    </view>
+
+    <view class="trace-list" wx:if="{{showTrace}}">
+      <view class="trace-item" wx:for="{{loginTrace}}" wx:key="index">
+        <view class="trace-head">
+          <text class="trace-url mono">{{item.method}} {{item.url}}</text>
+          <text class="subtle">{{item.statusCode}}</text>
+        </view>
+        <view class="trace-cookies" wx:if="{{item.setCookies && item.setCookies.length}}">
+          <text
+            class="trace-cookie-line mono"
+            user-select="true"
+            wx:for="{{item.setCookies}}"
+            wx:for-item="cookieLine"
+            wx:key="*this"
+          >{{cookieLine}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <button class="btn-outline full-btn" bindtap="onGoProjects">Projects</button>
+</view>

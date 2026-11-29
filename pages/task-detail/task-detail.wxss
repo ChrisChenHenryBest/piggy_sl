@@ -1,0 +1,84 @@
+.meta-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20rpx;
+  font-size: 26rpx;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #EFECE5;
+}
+
+.meta-row:first-child {
+  padding-top: 0;
+}
+
+.meta-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.meta-label {
+  color: #7A7770;
+  flex-shrink: 0;
+}
+
+.meta-val {
+  color: #222524;
+  text-align: right;
+  word-break: break-all;
+}
+
+.code-box {
+  background-color: #F2EFE8;
+  border: 2rpx solid #E6E1D8;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  max-height: 560rpx;
+  overflow-y: auto;
+}
+
+.code-text {
+  font-size: 22rpx;
+  line-height: 1.65;
+  color: #2E3230;
+  white-space: pre;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+
+.action-btn {
+  margin: 0;
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  text-align: center;
+  border: none;
+}
+
+.action-btn::after {
+  border: none;
+}
+
+.action-allowed {
+  background-color: #E6ECE8;
+  color: #2F423C;
+}
+
+.action-denied {
+  background-color: #F2EFE8 !important;
+  color: #B4AFA6 !important;
+}
+
+.action-label {
+  font-size: 26rpx;
+  font-weight: 500;
+}

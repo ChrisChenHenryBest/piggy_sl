@@ -1,0 +1,19 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/session/session",
+    "pages/projects/projects",
+    "pages/tasks/tasks",
+    "pages/task-detail/task-detail"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#F6F4EF",
+    "navigationBarTitleText": "Home",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F6F4EF",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
