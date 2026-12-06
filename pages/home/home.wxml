@@ -1,146 +1,391 @@
-<view class="home-page">
+<view class="home-page {{theme === 'dark' ? 'theme-dark' : ''}}">
   <view class="custom-nav" style="padding-top: {{navTop}}px; height: {{navBarHeight}}px;">
-    <image class="nav-pig-logo" src="/assets/icons/pig-logo.png" mode="aspectFit" />
-  </view>
-
-  <view class="top-section">
-    <picker
-      class="flow-picker"
-      mode="selector"
-      range="{{flowOptions}}"
-      value="{{selectedFlowIndex}}"
-      bindchange="onFlowChange"
-    >
-      <view class="flow-select">
-        <text class="flow-select-text">{{selectedFlow}}</text>
-        <view class="flow-chevron"></view>
+    <view class="nav-pig-stage">
+      <view class="nav-santa-hat" wx:if="{{theme === 'dark'}}">
+        <view class="nav-hat-body"></view>
+        <view class="nav-hat-pom"></view>
+        <view class="nav-hat-brim"></view>
       </view>
-    </picker>
-
-    <view class="stage-switch">
-      <view class="stage-thumb {{selectedStage === 'end' ? 'stage-thumb-end' : ''}}"></view>
-      <view
-        class="stage-option {{selectedStage === 'start' ? 'stage-option-active' : ''}}"
-        data-stage="start"
-        bindtap="onStageChange"
-      >
-        start
-      </view>
-      <view
-        class="stage-option {{selectedStage === 'end' ? 'stage-option-active' : ''}}"
-        data-stage="end"
-        bindtap="onStageChange"
-      >
-        end
-      </view>
-    </view>
-
-    <view class="logout-icon-btn" bindtap="onLogout" hover-class="logout-icon-hover">
-      <image class="logout-icon-img" src="/assets/icons/logout.png" mode="aspectFit" />
+      <image class="nav-pig-logo" src="/assets/icons/pig-logo.png" mode="aspectFit" />
     </view>
   </view>
 
-  <view class="divider"></view>
+  <!-- Tab 1: BGY-RT（实时任务流运维，保持原有全部功能不变） -->
+  <view class="tab-pane {{activeTab === 'BGY-RT' ? '' : 'tab-pane-hidden'}}">
+    <view class="top-section">
+      <picker
+        class="flow-picker"
+        mode="selector"
+        range="{{flowOptions}}"
+        value="{{selectedFlowIndex}}"
+        bindchange="onFlowChange"
+      >
+        <view class="flow-select">
+          <text class="flow-select-text">{{selectedFlow}}</text>
+          <view class="flow-chevron"></view>
+        </view>
+      </picker>
 
-  <scroll-view
-    class="list-scroll"
-    scroll-y="true"
-    lower-threshold="80"
-    bindscrolltolower="onLoadMore"
-    refresher-enabled="true"
-    refresher-triggered="{{refreshing}}"
-    bindrefresherrefresh="onRefresh"
-  >
-    <view class="list-body">
-      <view wx:if="{{loading}}" class="state-box">
-        <text class="state-text">{{loadingText || 'Loading...'}}</text>
-      </view>
-
-      <view wx:elif="{{errorMsg}}" class="state-box">
-        <view class="error-msg">{{errorMsg}}</view>
-        <view wx:if="{{errorDetail}}" class="error-detail mono">{{errorDetail}}</view>
-        <button class="btn-outline retry-btn" bindtap="onRetry">Retry</button>
-      </view>
-
-      <view wx:elif="{{!instances.length}}" class="state-box">
-        <text class="state-text">No instances today</text>
-      </view>
-
-      <block wx:else>
+      <view class="stage-switch">
+        <view class="stage-thumb {{selectedStage === 'end' ? 'stage-thumb-end' : ''}}"></view>
         <view
-          class="instance-item {{item.expanded ? 'instance-item-expanded' : ''}}"
-          wx:for="{{instances}}"
-          wx:key="uniqueKey"
+          class="stage-option {{selectedStage === 'start' ? 'stage-option-active' : ''}}"
+          data-stage="start"
+          bindtap="onStageChange"
         >
-          <view class="instance-main" data-index="{{index}}" bindtap="onToggleDetail">
-            <view class="instance-left">
-              <view class="instance-title">
-                <text class="title-name">{{item.taskName}}</text>
-                <text class="title-plan mono">PlanTime:{{item.planTimeStr}}</text>
-              </view>
-
-              <view class="instance-subtitle">
-                <view class="status-group">
-                  <view class="status-lamp {{item.lampClass}}"></view>
-                  <text class="status-text">{{item.statusLabel}}</text>
-                </view>
-                <view class="time-group mono">
-                  <text class="time-item">Start:{{item.startTimeStr}}</text>
-                  <text class="time-item">Stop:{{item.stopTimeStr}}</text>
-                </view>
-              </view>
-            </view>
-
-            <view class="instance-right">
-              <text class="detail-trigger">{{item.expanded ? 'more ⌄' : 'more ›'}}</text>
-            </view>
-          </view>
-
-          <view class="detail-panel" wx:if="{{item.expanded}}">
-            <view class="detail-instance-row">
-              <text class="detail-instance-val mono" user-select="true">{{item.taskInstance || '-'}}</text>
-            </view>
-
-            <view class="detail-actions">
-              <button
-                class="detail-action-btn detail-btn-rerun"
-                loading="{{item.rerunning}}"
-                disabled="{{item.rerunning}}"
-                data-index="{{index}}"
-                catchtap="onRerunDownStreamFailed"
-              >
-                Rerun DS Failed
-              </button>
-              <button
-                class="detail-action-btn detail-btn-success"
-                data-index="{{index}}"
-                catchtap="onSetSuccess"
-              >
-                Set Success
-              </button>
-              <button
-                class="detail-action-btn detail-btn-stop"
-                data-index="{{index}}"
-                catchtap="onStopIt"
-              >
-                Stop It
-              </button>
-            </view>
-          </view>
+          start
         </view>
-
-        <view class="footer-status">
-          <text wx:if="{{loadingMore}}" class="subtle">Loading page {{currentPage + 1}}...</text>
-          <text wx:elif="{{hasMore}}" class="subtle">Scroll for more ({{currentPage}}/{{maxPages}})</text>
-          <text wx:elif="{{currentPage >= maxPages}}" class="subtle">Loaded {{maxPages}} pages</text>
-          <text wx:else class="subtle">All loaded ({{instances.length}})</text>
+        <view
+          class="stage-option {{selectedStage === 'end' ? 'stage-option-active' : ''}}"
+          data-stage="end"
+          bindtap="onStageChange"
+        >
+          end
         </view>
-      </block>
+      </view>
     </view>
-  </scroll-view>
 
+    <view class="divider"></view>
+
+    <scroll-view
+      class="list-scroll"
+      scroll-y="true"
+      lower-threshold="80"
+      bindscrolltolower="onLoadMore"
+      refresher-enabled="true"
+      refresher-triggered="{{refreshing}}"
+      bindrefresherrefresh="onRefresh"
+    >
+      <view class="list-body">
+        <view wx:if="{{loading}}" class="state-box">
+          <text class="state-text">{{loadingText || 'Loading...'}}</text>
+        </view>
+
+        <view wx:elif="{{errorMsg}}" class="state-box">
+          <view class="error-msg">{{errorMsg}}</view>
+          <view wx:if="{{errorDetail}}" class="error-detail mono">{{errorDetail}}</view>
+          <button class="btn-outline retry-btn" bindtap="onRetry">Retry</button>
+        </view>
+
+        <view wx:elif="{{!instances.length}}" class="state-box">
+          <text class="state-text">No instances today</text>
+        </view>
+
+        <block wx:else>
+          <view
+            class="instance-item {{item.expanded ? 'instance-item-expanded' : ''}} {{item.animateIn ? 'instance-item-enter' : ''}}"
+            style="{{item.animateIn ? 'animation-delay:' + item.animDelay + 'ms;' : ''}}"
+            wx:for="{{instances}}"
+            wx:key="uniqueKey"
+          >
+            <view class="instance-main" data-index="{{index}}" bindtap="onToggleDetail">
+              <view class="instance-left">
+                <view class="instance-title">
+                  <text class="title-name">{{item.taskName}}</text>
+                  <text class="title-plan mono">PlanTime:{{item.planTimeStr}}</text>
+                </view>
+
+                <view class="instance-subtitle">
+                  <view class="status-group">
+                    <view class="status-lamp {{item.lampClass}}"></view>
+                    <text class="status-text">{{item.statusLabel}}</text>
+                  </view>
+                  <view class="time-group mono">
+                    <text class="time-item">Start:{{item.startTimeStr}}</text>
+                    <text class="time-item">Stop:{{item.stopTimeStr}}</text>
+                  </view>
+                </view>
+              </view>
+
+              <view class="instance-right">
+                <text class="detail-trigger">{{item.expanded ? 'more ⌄' : 'more ›'}}</text>
+              </view>
+            </view>
+
+            <view class="detail-panel" wx:if="{{item.expanded}}">
+              <view class="detail-instance-row">
+                <text class="detail-instance-val mono" user-select="true">{{item.taskInstance || '-'}}</text>
+              </view>
+
+              <view class="detail-actions">
+                <button
+                  class="detail-action-btn detail-btn-rerun"
+                  loading="{{item.rerunning}}"
+                  disabled="{{item.rerunning}}"
+                  data-index="{{index}}"
+                  catchtap="onRerunDownStreamFailed"
+                >
+                  Rerun DS Failed
+                </button>
+                <button
+                  class="detail-action-btn detail-btn-success"
+                  loading="{{item.settingSuccess}}"
+                  disabled="{{item.settingSuccess}}"
+                  data-index="{{index}}"
+                  catchtap="onSetSuccess"
+                >
+                  Set Success
+                </button>
+                <button
+                  class="detail-action-btn detail-btn-stop"
+                  loading="{{item.stopping}}"
+                  disabled="{{item.stopping}}"
+                  data-index="{{index}}"
+                  catchtap="onStopIt"
+                >
+                  Stop It
+                </button>
+              </view>
+            </view>
+          </view>
+
+          <view class="footer-status">
+            <text wx:if="{{loadingMore}}" class="subtle">Loading page {{currentPage + 1}}...</text>
+            <text wx:elif="{{hasMore}}" class="subtle">Scroll for more ({{currentPage}}/{{maxPages}})</text>
+            <text wx:elif="{{currentPage >= maxPages}}" class="subtle">Loaded {{maxPages}} pages</text>
+            <text wx:else class="subtle">All loaded ({{instances.length}})</text>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- Tab 2: BGY-OFL（离线任务流查询与运维，布局与 BGY-RT 保持一致） -->
+  <view class="tab-pane {{activeTab === 'BGY-OFL' ? '' : 'tab-pane-hidden'}}">
+    <view class="top-section">
+      <view class="ofl-search-box {{oflInputFocused ? 'ofl-search-box-focus' : ''}}">
+        <input
+          class="ofl-search-input"
+          type="text"
+          placeholder="{{oflDefaultKeyword}}"
+          placeholder-class="ofl-search-placeholder"
+          value="{{oflKeyword}}"
+          bindinput="onOflKeywordInput"
+          bindfocus="onOflInputFocus"
+          bindblur="onOflInputBlur"
+          confirm-type="search"
+          bindconfirm="onOflSearch"
+        />
+        <view
+          wx:if="{{oflKeyword}}"
+          class="ofl-clear-btn"
+          catchtap="onOflClearKeyword"
+        >
+          ×
+        </view>
+      </view>
+
+      <button
+        class="ofl-search-btn"
+        loading="{{oflLoading}}"
+        disabled="{{oflLoading}}"
+        bindtap="onOflSearch"
+      >
+        Search
+      </button>
+    </view>
+
+    <view class="divider"></view>
+
+    <scroll-view
+      class="list-scroll"
+      scroll-y="true"
+      lower-threshold="80"
+      bindscrolltolower="onOflLoadMore"
+      refresher-enabled="true"
+      refresher-triggered="{{oflRefreshing}}"
+      bindrefresherrefresh="onOflRefresh"
+    >
+      <view class="list-body">
+        <view wx:if="{{oflLoading}}" class="state-box">
+          <text class="state-text">{{oflLoadingText || 'Loading...'}}</text>
+        </view>
+
+        <view wx:elif="{{oflErrorMsg}}" class="state-box">
+          <view class="error-msg">{{oflErrorMsg}}</view>
+          <button class="btn-outline retry-btn" bindtap="onOflRetry">Retry</button>
+        </view>
+
+        <view wx:elif="{{!oflInstances.length}}" class="state-box">
+          <text class="state-text">No instances today</text>
+        </view>
+
+        <block wx:else>
+          <view
+            class="instance-item {{item.expanded ? 'instance-item-expanded' : ''}} {{item.animateIn ? 'instance-item-enter' : ''}}"
+            style="{{item.animateIn ? 'animation-delay:' + item.animDelay + 'ms;' : ''}}"
+            wx:for="{{oflInstances}}"
+            wx:key="uniqueKey"
+          >
+            <view class="instance-main" data-list="oflInstances" data-index="{{index}}" bindtap="onToggleDetail">
+              <view class="instance-left">
+                <view class="instance-title">
+                  <text class="title-name">{{item.taskName}}</text>
+                  <text class="title-plan mono">PlanTime:{{item.planTimeStr}}</text>
+                </view>
+
+                <view class="instance-subtitle">
+                  <view class="status-group">
+                    <view class="status-lamp {{item.lampClass}}"></view>
+                    <text class="status-text">{{item.statusLabel}}</text>
+                  </view>
+                  <view class="time-group mono">
+                    <text class="time-item">Start:{{item.startTimeStr}}</text>
+                    <text class="time-item">Stop:{{item.stopTimeStr}}</text>
+                  </view>
+                </view>
+              </view>
+
+              <view class="instance-right">
+                <text class="detail-trigger">{{item.expanded ? 'more ⌄' : 'more ›'}}</text>
+              </view>
+            </view>
+
+            <view class="detail-panel" wx:if="{{item.expanded}}">
+              <view class="detail-instance-row">
+                <text class="detail-instance-val mono" user-select="true">{{item.taskInstance || '-'}}</text>
+              </view>
+
+              <view class="detail-actions">
+                <button
+                  class="detail-action-btn detail-btn-rerun"
+                  loading="{{item.rerunning}}"
+                  disabled="{{item.rerunning}}"
+                  data-list="oflInstances"
+                  data-index="{{index}}"
+                  catchtap="onRerunDownStreamFailed"
+                >
+                  Rerun DS Failed
+                </button>
+                <button
+                  class="detail-action-btn detail-btn-success"
+                  loading="{{item.settingSuccess}}"
+                  disabled="{{item.settingSuccess}}"
+                  data-list="oflInstances"
+                  data-index="{{index}}"
+                  catchtap="onSetSuccess"
+                >
+                  Set Success
+                </button>
+                <button
+                  class="detail-action-btn detail-btn-stop"
+                  loading="{{item.stopping}}"
+                  disabled="{{item.stopping}}"
+                  data-list="oflInstances"
+                  data-index="{{index}}"
+                  catchtap="onStopIt"
+                >
+                  Stop It
+                </button>
+              </view>
+            </view>
+          </view>
+
+          <view class="footer-status">
+            <text wx:if="{{oflLoadingMore}}" class="subtle">Loading page {{oflCurrentPage + 1}}...</text>
+            <text wx:elif="{{oflHasMore}}" class="subtle">Scroll for more ({{oflCurrentPage}}{{oflTotalPages ? '/' + oflTotalPages : ''}})</text>
+            <text wx:else class="subtle">All loaded ({{oflInstances.length}})</text>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- Tab 3: MY-CONF（极简当前账号信息：账户名、角色、权限） -->
+  <view class="tab-pane {{activeTab === 'MY-CONF' ? '' : 'tab-pane-hidden'}}">
+    <view class="divider"></view>
+    <scroll-view
+      class="conf-scroll"
+      scroll-y="true"
+      refresher-enabled="true"
+      refresher-triggered="{{confRefreshing}}"
+      bindrefresherrefresh="onRefreshConf"
+    >
+      <view class="conf-body">
+        <view wx:if="{{confLoading && !confLoaded}}" class="state-box">
+          <text class="state-text">Loading...</text>
+        </view>
+
+        <block wx:else>
+          <!-- 账户与角色卡片 -->
+          <view class="conf-card">
+            <view class="conf-header">
+              <view class="conf-avatar">{{confProfile.avatarText}}</view>
+              <view class="conf-head-meta">
+                <view class="conf-name">{{confProfile.accountName}}</view>
+                <view class="conf-sub" wx:if="{{confProfile.subLine}}">{{confProfile.subLine}}</view>
+              </view>
+            </view>
+
+            <view class="conf-rows">
+              <view class="conf-row">
+                <text class="conf-label">Account</text>
+                <text class="conf-value mono" user-select="true">{{confProfile.accountName}}</text>
+              </view>
+              <view class="conf-row">
+                <text class="conf-label">Role</text>
+                <text class="conf-value">{{confProfile.roleText}}</text>
+              </view>
+              <view class="conf-row" wx:if="{{confProfile.tenantName}}">
+                <text class="conf-label">Tenant</text>
+                <text class="conf-value">{{confProfile.tenantName}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 主题切换卡片（light / dark） -->
+          <view class="conf-card conf-theme-card">
+            <text class="conf-card-title">Theme</text>
+            <view class="theme-switch">
+              <view class="theme-thumb {{theme === 'dark' ? 'theme-thumb-dark' : ''}}"></view>
+              <view
+                class="theme-option {{theme === 'light' ? 'theme-option-active' : ''}}"
+                data-theme="light"
+                bindtap="onThemeChange"
+              >
+                light
+              </view>
+              <view
+                class="theme-option {{theme === 'dark' ? 'theme-option-active' : ''}}"
+                data-theme="dark"
+                bindtap="onThemeChange"
+              >
+                dark
+              </view>
+            </view>
+          </view>
+
+          <button class="btn-outline conf-logout-btn" bindtap="onLogout">Sign Out</button>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 底部 3 页签导航栏 -->
   <view class="divider"></view>
-  <view class="bottom-safe"></view>
+  <view class="bottom-tabbar">
+    <view
+      class="bottom-tab-item {{activeTab === 'BGY-RT' ? 'bottom-tab-active' : ''}}"
+      data-tab="BGY-RT"
+      bindtap="onSwitchTab"
+    >
+      <text class="bottom-tab-text">BGY-RT</text>
+    </view>
+    <view
+      class="bottom-tab-item {{activeTab === 'BGY-OFL' ? 'bottom-tab-active' : ''}}"
+      data-tab="BGY-OFL"
+      bindtap="onSwitchTab"
+    >
+      <text class="bottom-tab-text">BGY-OFL</text>
+    </view>
+    <view
+      class="bottom-tab-item {{activeTab === 'MY-CONF' ? 'bottom-tab-active' : ''}}"
+      data-tab="MY-CONF"
+      bindtap="onSwitchTab"
+    >
+      <text class="bottom-tab-text">MY-CONF</text>
+    </view>
+  </view>
 
   <!-- 微笑猪头成功弹窗 -->
   <view class="pig-toast-mask" wx:if="{{pigToastVisible}}" bindtap="onHidePigToast">
@@ -149,4 +394,7 @@
       <text class="pig-toast-text">{{pigToastText}}</text>
     </view>
   </view>
+
+  <!-- 黑夜主题下雪与底部薄积雪 -->
+  <snowfall wx:if="{{theme === 'dark'}}" />
 </view>

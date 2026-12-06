@@ -1,5 +1,6 @@
 const { BASE_URL, STORAGE_KEYS } = require('../../utils/config');
 const { hasSessionCookies } = require('../../utils/cookie');
+const { getTheme, applyNativeBarTheme } = require('../../utils/theme');
 const {
   fullLogin,
   getLoginSessionInfo,
@@ -9,6 +10,7 @@ const {
 Page({
   data: {
     baseUrl: BASE_URL,
+    theme: 'light',
     username: '',
     password: '',
     focusField: '',
@@ -22,29 +24,71 @@ Page({
   },
 
   onLoad() {
-    const lastAccount = wx.getStorageSync(STORAGE_KEYS.LAST_ACCOUNT);
-    if (lastAccount) {
-      this.setData({ username: lastAccount });
+    this.syncTheme();
+    const lastAccount = wx.getStorageSync(STORAGE_KEYS.LAST_ACCOUNT) || '';
+    const lastPassword = wx.getStorageSync(STORAGE_KEYS.LAST_PASSWORD) || '';
+    if (lastAccount || lastPassword) {
+      this.setData({
+        username: lastAccount,
+        password: lastPassword
+      });
     }
-    this.tryAutoResumeSession();
+    this.tryAutoResumeSession(lastAccount, lastPassword);
   },
 
-  async tryAutoResumeSession() {
-    if (!hasSessionCookies()) return;
-    try {
-      const res = await getLoginSessionInfo({ skipAuthRedirect: true });
-      const content = res && res.content;
-      if (content && content.userInfoVO) {
-        wx.setStorageSync(STORAGE_KEYS.SESSION_INFO, content);
-        const app = getApp();
-        if (app && app.globalData) {
-          app.globalData.accountInfo = content.accountInfoVO || null;
-          app.globalData.userInfo = content.userInfoVO || null;
+  onShow() {
+    this.syncTheme();
+  },
+
+  syncTheme() {
+    const theme = getTheme();
+    this.setData({ theme });
+    applyNativeBarTheme(theme);
+  },
+
+  async tryAutoResumeSession(lastAccount, lastPassword) {
+    if (hasSessionCookies()) {
+      try {
+        const res = await getLoginSessionInfo({ skipAuthRedirect: true });
+        const content = res && res.content;
+        if (content && content.userInfoVO) {
+          wx.setStorageSync(STORAGE_KEYS.SESSION_INFO, content);
+          const app = getApp();
+          if (app && app.globalData) {
+            app.globalData.accountInfo = content.accountInfoVO || null;
+            app.globalData.userInfo = content.userInfoVO || null;
+          }
+          wx.reLaunch({ url: '/pages/home/home' });
+          return;
         }
-        wx.reLaunch({ url: '/pages/home/home' });
+      } catch (err) {
+        // 本地 Cookie 已过期，继续尝试用记住的账号密码自动重登
       }
-    } catch (err) {
-      // 本地 Cookie 已过期，停留在登录页等待重新登录
+    }
+
+    const manualLogout = Boolean(wx.getStorageSync(STORAGE_KEYS.MANUAL_LOGOUT));
+    if (!manualLogout && lastAccount && lastPassword) {
+      this.setData({
+        loading: true,
+        errorMsg: '',
+        stepText: 'Signing in...'
+      });
+      try {
+        await fullLogin(lastAccount, lastPassword, {
+          onStep: (text) => {
+            this.setData({ stepText: text });
+          }
+        });
+        wx.reLaunch({ url: '/pages/home/home' });
+      } catch (err) {
+        const msg = (err && err.message) || 'Auto sign in failed';
+        this.setData({ errorMsg: msg });
+        if (/验证码|captcha/i.test(msg)) {
+          this.refreshCaptcha();
+        }
+      } finally {
+        this.setData({ loading: false });
+      }
     }
   },
 

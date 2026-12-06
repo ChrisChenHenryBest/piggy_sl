@@ -7,6 +7,7 @@
  *   - 按 taskId 与当天 00:00:00 ~ 23:59:59 毫秒时间戳分页获取任务实例列表
  */
 const { request } = require('../utils/request');
+const { ACTION_REQUEST_TIMEOUT } = require('../utils/config');
 
 const FLOW_BUSINESS_ID_MAP = {
   FLOW_NRT_120: '7185283993871400',
@@ -32,6 +33,16 @@ const DEFAULT_TASK_SEARCH_PARAMS = {
   businessId: FLOW_BUSINESS_ID_MAP.FLOW_NRT_120,
   showType: 'All',
   keyword: 'FLOW_NRT_120_start',
+  projectId: '6648491576928542',
+  workspaceId: '6',
+  expired: false,
+  pageSize: 10
+};
+
+const OFL_DEFAULT_CONFIG = {
+  businessId: '6652459052506890',
+  defaultKeyword: 'FLOW_BGYDW_start',
+  showType: 'All',
   projectId: '6648491576928542',
   workspaceId: '6',
   expired: false,
@@ -178,6 +189,55 @@ function rerunDownStreamFailed(taskInstance) {
   return request({
     url: '/api/scheduler/current/instance/downStreamFailedBatchRetrying',
     method: 'POST',
+    timeout: ACTION_REQUEST_TIMEOUT,
+    data: {
+      taskInstance: id
+    }
+  });
+}
+
+/**
+ * 终止任务实例
+ * POST /api/scheduler/current/instance/stopping/batch
+ * Body: { instanceList: [{ taskInstance: "<taskInstance>" }] }
+ * 鉴权：与 downStreamFailedBatchRetrying 一致（同域 Cookie dtwave_uac + X-Requested-With + JSON）
+ */
+function stopTaskInstance(taskInstance) {
+  const id = String(taskInstance || '').trim();
+  if (!id) {
+    return Promise.reject(new Error('Missing taskInstance'));
+  }
+
+  return request({
+    url: '/api/scheduler/current/instance/stopping/batch',
+    method: 'POST',
+    timeout: ACTION_REQUEST_TIMEOUT,
+    data: {
+      instanceList: [
+        {
+          taskInstance: id
+        }
+      ]
+    }
+  });
+}
+
+/**
+ * 置成功任务实例
+ * POST /api/scheduler/current/instance/setSuccessSimple
+ * Body: { taskInstance: "<taskInstance>" }
+ * 鉴权：与 downStreamFailedBatchRetrying 一致（同域 Cookie dtwave_uac + X-Requested-With + JSON）
+ */
+function setTaskInstanceSuccess(taskInstance) {
+  const id = String(taskInstance || '').trim();
+  if (!id) {
+    return Promise.reject(new Error('Missing taskInstance'));
+  }
+
+  return request({
+    url: '/api/scheduler/current/instance/setSuccessSimple',
+    method: 'POST',
+    timeout: ACTION_REQUEST_TIMEOUT,
     data: {
       taskInstance: id
     }
@@ -597,6 +657,8 @@ function normalizeInstanceItem(raw, fallbackTaskName, fallbackIndex) {
     rawStatus: rawStatus || '-',
     expanded: false,
     rerunning: false,
+    settingSuccess: false,
+    stopping: false,
     detailAttrs: formatTaskAttributes(item)
   };
 }
@@ -606,12 +668,15 @@ module.exports = {
   FLOW_OPTIONS,
   getBusinessIdByFlow,
   DEFAULT_TASK_SEARCH_PARAMS,
+  OFL_DEFAULT_CONFIG,
   MAX_INSTANCE_PAGES,
   getTodayRangeMs,
   formatTimestamp,
   searchBatchTasks,
   searchTaskInstances,
   rerunDownStreamFailed,
+  stopTaskInstance,
+  setTaskInstanceSuccess,
   extractPageInfo,
   extractTaskName,
   extractTaskId,

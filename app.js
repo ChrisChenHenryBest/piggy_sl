@@ -1,7 +1,9 @@
 const { STORAGE_KEYS } = require('./utils/config');
+const { getTheme } = require('./utils/theme');
 
 App({
   globalData: {
+    theme: 'light',
     accountInfo: null,
     userInfo: null,
     boundUsers: [],
@@ -18,6 +20,8 @@ App({
 
   restoreStateFromStorage() {
     try {
+      this.globalData.theme = getTheme();
+
       const session = wx.getStorageSync(STORAGE_KEYS.SESSION_INFO);
       if (session) {
         this.globalData.accountInfo = session.accountInfoVO || null;

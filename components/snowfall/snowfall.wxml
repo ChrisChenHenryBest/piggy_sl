@@ -1,0 +1,16 @@
+<view class="snow-layer" wx:if="{{active}}">
+  <view
+    wx:for="{{flakes}}"
+    wx:key="id"
+    class="snowflake snowflake-{{item.drift}} {{item.soft ? 'snowflake-soft' : ''}}"
+    style="left: {{item.left}}%; width: {{item.size}}rpx; height: {{item.size}}rpx; opacity: {{item.opacity}}; animation-duration: {{item.duration}}s; animation-delay: {{item.delay}}s;"
+  ></view>
+
+  <!-- 页面底部薄薄积雪层 -->
+  <view class="snow-ground">
+    <view class="snow-drift snow-drift-left"></view>
+    <view class="snow-drift snow-drift-center"></view>
+    <view class="snow-drift snow-drift-right"></view>
+    <view class="snow-base"></view>
+  </view>
+</view>

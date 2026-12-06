@@ -1,7 +1,25 @@
-<view class="login-page">
+<view class="login-page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 黑夜主题圣诞星空微光装饰 -->
+  <view class="xmas-sky" wx:if="{{theme === 'dark'}}">
+    <view class="xmas-star star-1">✦</view>
+    <view class="xmas-star star-2">·</view>
+    <view class="xmas-star star-3">✦</view>
+    <view class="xmas-star star-4">·</view>
+    <view class="xmas-star star-5">✦</view>
+  </view>
+
   <view class="login-body">
     <view class="brand-logo-wrap">
-      <image class="brand-logo" src="/assets/icons/pig-logo.png" mode="aspectFit" />
+      <view class="logo-stage">
+        <!-- 黑夜主题：给猪头戴上极简北欧圣诞帽 -->
+        <view class="santa-hat" wx:if="{{theme === 'dark'}}">
+          <view class="hat-body"></view>
+          <view class="hat-pom"></view>
+          <view class="hat-brim"></view>
+        </view>
+        <image class="brand-logo" src="/assets/icons/pig-logo.png" mode="aspectFit" />
+      </view>
+      <text class="xmas-greeting" wx:if="{{theme === 'dark'}}">Merry Christmas</text>
     </view>
 
     <view class="input-stack">
@@ -69,4 +87,25 @@
       {{loading ? 'Signing in...' : 'Sign In'}}
     </button>
   </view>
+
+  <!-- 黑夜主题底部极简圣诞松树剪影 -->
+  <view class="xmas-trees" wx:if="{{theme === 'dark'}}">
+    <view class="pine-tree pine-left">
+      <view class="pine-star">★</view>
+      <view class="pine-tier pine-t1"></view>
+      <view class="pine-tier pine-t2"></view>
+      <view class="pine-tier pine-t3"></view>
+      <view class="pine-ornament orn-1"></view>
+      <view class="pine-ornament orn-2"></view>
+    </view>
+    <view class="pine-tree pine-right">
+      <view class="pine-tier pine-t1"></view>
+      <view class="pine-tier pine-t2"></view>
+      <view class="pine-tier pine-t3"></view>
+      <view class="pine-ornament orn-3"></view>
+    </view>
+  </view>
+
+  <!-- 黑夜主题下雪与底部薄积雪 -->
+  <snowfall wx:if="{{theme === 'dark'}}" />
 </view>

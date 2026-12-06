@@ -82,6 +82,21 @@ function listWorkspaces(projectId) {
   });
 }
 
+function listProjectMembers(projectId) {
+  return request({
+    url: '/api/project/current/project/member/list',
+    method: 'POST',
+    params: {
+      _stamp: Date.now()
+    },
+    data: {
+      projectId: String(projectId)
+    },
+    withProjectHeaders: true,
+    projectId
+  });
+}
+
 /**
  * 进入指定项目的“离线开发”上下文：
  * 按顺序完成租户产品校验 -> 项目产品校验 -> 拉取工作空间、RBAC 权限码与菜单树
@@ -236,6 +251,7 @@ module.exports = {
   listForUserInProject,
   listUserMenus,
   listWorkspaces,
+  listProjectMembers,
   enterProjectBatchContext,
   listTaskCatalogs,
   normalizeCatalogResponse,

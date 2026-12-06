@@ -218,6 +218,8 @@ async function fullLogin(username, password, options = {}) {
     tenantId: target.tenantId
   });
   wx.setStorageSync(STORAGE_KEYS.LAST_ACCOUNT, account);
+  wx.setStorageSync(STORAGE_KEYS.LAST_PASSWORD, String(password || ''));
+  wx.removeStorageSync(STORAGE_KEYS.MANUAL_LOGOUT);
 
   notify('3/3 Loading session...');
   const sessionRes = await getLoginSessionInfo({
@@ -270,6 +272,11 @@ async function switchTenantUser(userId, tenantId) {
  */
 function logout() {
   clearCookies();
+  try {
+    wx.setStorageSync(STORAGE_KEYS.MANUAL_LOGOUT, true);
+  } catch (err) {
+    // ignore
+  }
   [
     STORAGE_KEYS.SESSION_INFO,
     STORAGE_KEYS.BOUND_USERS,

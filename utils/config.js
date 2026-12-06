@@ -7,10 +7,14 @@
 const BASE_URL = 'http://bigdata-dtwave.bghdkj.com';
 
 const REQUEST_TIMEOUT = 15000;
+const ACTION_REQUEST_TIMEOUT = 60000;
 
 const STORAGE_KEYS = {
   COOKIES: 'dtwave_cookies',
   LAST_ACCOUNT: 'dtwave_last_account',
+  LAST_PASSWORD: 'dtwave_last_password',
+  MANUAL_LOGOUT: 'dtwave_manual_logout',
+  THEME: 'dtwave_theme',
   SESSION_INFO: 'dtwave_session_info',
   BOUND_USERS: 'dtwave_bound_users',
   LOGIN_TRACE: 'dtwave_login_trace',
@@ -26,6 +30,7 @@ const AUTH_EXPIRED_CODES = ['300001005', '300001006'];
 module.exports = {
   BASE_URL,
   REQUEST_TIMEOUT,
+  ACTION_REQUEST_TIMEOUT,
   STORAGE_KEYS,
   AUTH_EXPIRED_CODES
 };

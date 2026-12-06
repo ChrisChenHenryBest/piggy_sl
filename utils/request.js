@@ -118,6 +118,7 @@ function request(options) {
     params,
     data,
     header = {},
+    timeout,
     withProjectHeaders = false,
     projectId,
     skipAuthRedirect = false,
@@ -154,7 +155,7 @@ function request(options) {
       method,
       data: method.toUpperCase() === 'GET' ? undefined : data,
       header: reqHeaders,
-      timeout: REQUEST_TIMEOUT,
+      timeout: timeout || REQUEST_TIMEOUT,
       success(res) {
         const rawSetCookies = extractRawSetCookies(res);
         saveCookiesFromResponse(res);

@@ -19,12 +19,64 @@ page {
   justify-content: center;
   padding-bottom: 12rpx;
   flex-shrink: 0;
+  overflow: visible;
+}
+
+.nav-pig-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .nav-pig-logo {
   width: 72rpx;
   height: 62rpx;
   display: block;
+}
+
+.nav-santa-hat {
+  position: absolute;
+  top: -18rpx;
+  left: 13rpx;
+  width: 42rpx;
+  height: 30rpx;
+  transform: rotate(-16deg);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.nav-hat-body {
+  position: absolute;
+  bottom: 5rpx;
+  left: 3rpx;
+  width: 0;
+  height: 0;
+  border-left: 16rpx solid transparent;
+  border-right: 18rpx solid transparent;
+  border-bottom: 24rpx solid #B8423B;
+}
+
+.nav-hat-brim {
+  position: absolute;
+  bottom: 2rpx;
+  left: 1rpx;
+  width: 38rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background-color: #ECEFF4;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.35);
+}
+
+.nav-hat-pom {
+  position: absolute;
+  top: -1rpx;
+  left: 16rpx;
+  width: 9rpx;
+  height: 9rpx;
+  border-radius: 50%;
+  background-color: #F4F7FB;
+  box-shadow: 0 0 6rpx rgba(244, 247, 251, 0.6);
 }
 
 /* 上方下拉框、start/end 开关与退出按钮 */
@@ -128,27 +180,6 @@ page {
   color: #F6F4EF;
 }
 
-.logout-icon-btn {
-  width: 68rpx;
-  height: 74rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.logout-icon-hover {
-  opacity: 0.65;
-  transform: scale(0.94);
-}
-
-.logout-icon-img {
-  width: 54rpx;
-  height: 54rpx;
-  border-radius: 50%;
-  display: block;
-}
-
 /* 上下两条分割线 */
 .divider {
   height: 2rpx;
@@ -201,6 +232,17 @@ page {
 }
 
 /* 列表卡片项（北欧极简暖白卡片） */
+@keyframes instanceFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(22rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .instance-item {
   background-color: #FCFBF8;
   border: 2rpx solid #E8E3DA;
@@ -208,6 +250,11 @@ page {
   padding: 28rpx 28rpx;
   margin-bottom: 20rpx;
   transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.instance-item-enter {
+  opacity: 0;
+  animation: instanceFadeIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .instance-item-expanded {
@@ -386,6 +433,12 @@ page {
   background-color: #D8E3DC;
 }
 
+.detail-btn-success[disabled] {
+  background-color: #EFECE5 !important;
+  border-color: #E4E0D8 !important;
+  color: #A09C93 !important;
+}
+
 .detail-btn-stop {
   flex: 0.85;
   background-color: #F1E7E4;
@@ -397,14 +450,301 @@ page {
   background-color: #E8D9D4;
 }
 
+.detail-btn-stop[disabled] {
+  background-color: #EFECE5 !important;
+  border-color: #E4E0D8 !important;
+  color: #A09C93 !important;
+}
+
 .footer-status {
   text-align: center;
   padding: 20rpx 0 12rpx;
 }
 
-.bottom-safe {
-  height: calc(28rpx + env(safe-area-inset-bottom));
+/* 三页签容器 */
+.tab-pane {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.tab-pane-hidden {
+  display: none;
+}
+
+/* BGY-OFL 顶部搜索输入框与 Search 按钮（与 BGY-RT 顶部同高同圆角） */
+.ofl-search-box {
+  flex: 1;
+  min-width: 0;
+  height: 74rpx;
+  padding: 0 24rpx;
+  background-color: #FCFBF8;
+  border: 2rpx solid #D8D2C7;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.ofl-search-box-focus {
+  border-color: #2F423C;
+  background-color: #FFFFFF;
+}
+
+.ofl-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 70rpx;
+  line-height: 70rpx;
+  font-size: 26rpx;
+  color: #222524;
+}
+
+.ofl-clear-btn {
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 42rpx;
+  text-align: center;
+  font-size: 30rpx;
+  color: #9B978E;
   flex-shrink: 0;
+  margin-left: 8rpx;
+}
+
+.ofl-search-placeholder {
+  color: #A09C93;
+  font-size: 25rpx;
+}
+
+.ofl-search-btn {
+  margin: 0;
+  width: 136rpx !important;
+  min-width: 136rpx;
+  height: 74rpx;
+  line-height: 74rpx;
+  padding: 0 18rpx;
+  background-color: #2F423C;
+  color: #F6F4EF;
+  border: none;
+  border-radius: 16rpx;
+  font-size: 25rpx;
+  font-weight: 500;
+  letter-spacing: 0.4rpx;
+  text-align: center;
+  flex: none;
+  flex-shrink: 0;
+}
+
+.ofl-search-btn::after {
+  border: none;
+}
+
+.ofl-search-btn:active {
+  background-color: #23332E;
+}
+
+.ofl-search-btn[disabled] {
+  background-color: #C7C2B8 !important;
+  color: #F6F4EF !important;
+}
+
+/* MY-CONF 极简账号配置页 */
+.conf-scroll {
+  flex: 1;
+  height: 0;
+  width: 100%;
+}
+
+.conf-body {
+  padding: 28rpx 0 36rpx;
+}
+
+.conf-card {
+  background-color: #FCFBF8;
+  border: 2rpx solid #E6E1D8;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+}
+
+.conf-header {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding-bottom: 28rpx;
+  border-bottom: 2rpx solid #EFECE5;
+}
+
+.conf-avatar {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: #E6ECE8;
+  color: #2F423C;
+  font-size: 34rpx;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.conf-head-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.conf-name {
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #222524;
+  word-break: break-all;
+}
+
+.conf-sub {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: #8C887F;
+}
+
+.conf-rows {
+  padding-top: 8rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.conf-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid #F3F0E9;
+}
+
+.conf-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.conf-label {
+  font-size: 24rpx;
+  color: #8C887F;
+  flex-shrink: 0;
+}
+
+.conf-value {
+  font-size: 26rpx;
+  color: #222524;
+  text-align: right;
+  word-break: break-all;
+}
+
+.conf-theme-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.conf-card-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #222524;
+}
+
+.theme-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 212rpx;
+  height: 70rpx;
+  padding: 6rpx;
+  background-color: #EAE6DD;
+  border: 2rpx solid #D8D2C7;
+  border-radius: 16rpx;
+  flex-shrink: 0;
+}
+
+.theme-thumb {
+  position: absolute;
+  top: 6rpx;
+  left: 6rpx;
+  width: calc(50% - 6rpx);
+  height: calc(100% - 12rpx);
+  background-color: #2F423C;
+  border-radius: 11rpx;
+  transition: transform 0.22s ease;
+  z-index: 1;
+}
+
+.theme-thumb-dark {
+  transform: translateX(100%);
+}
+
+.theme-option {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #6E6C66;
+  letter-spacing: 0.4rpx;
+  transition: color 0.2s ease;
+}
+
+.theme-option-active {
+  color: #F6F4EF;
+}
+
+.conf-logout-btn {
+  width: 100%;
+  margin-top: 8rpx;
+  color: #6E6C66;
+}
+
+/* 底部 3 页签栏（北欧简约风格） */
+.bottom-tabbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 16rpx 0 calc(18rpx + env(safe-area-inset-bottom));
+  flex-shrink: 0;
+}
+
+.bottom-tab-item {
+  flex: 1;
+  height: 70rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bottom-tab-active {
+  background-color: #E6ECE8;
+}
+
+.bottom-tab-text {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #8C887F;
+  letter-spacing: 1rpx;
+}
+
+.bottom-tab-active .bottom-tab-text {
+  color: #2F423C;
+  font-weight: 600;
 }
 
 /* 微笑猪头成功提示弹窗（北欧简约暖白卡片） */
@@ -445,4 +785,274 @@ page {
   font-weight: 500;
   color: #222524;
   letter-spacing: 0.4rpx;
+}
+
+/* ======================================================
+ * 黑夜风格主题 (Nordic Dark Night Theme)
+ * ====================================================== */
+.home-page.theme-dark {
+  background-color: #0D0E10;
+  color: #ECEEF2;
+}
+
+.theme-dark .nav-pig-logo,
+.theme-dark .pig-toast-img {
+  filter: invert(0.92);
+}
+
+.theme-dark .divider {
+  background-color: #23252A;
+}
+
+.theme-dark .flow-select {
+  background-color: #17181B;
+  border-color: #2B2E34;
+}
+
+.theme-dark .ofl-search-box {
+  background-color: #17181B;
+  border-color: #2B2E34;
+}
+
+.theme-dark .ofl-search-box-focus {
+  border-color: #5C7D72;
+  background-color: #1D1F24;
+}
+
+.theme-dark .ofl-search-input {
+  color: #ECEEF2;
+}
+
+.theme-dark .ofl-search-placeholder {
+  color: #6D717A;
+}
+
+.theme-dark .ofl-search-btn {
+  background-color: #3C584F;
+  color: #F2F4F7;
+}
+
+.theme-dark .ofl-search-btn:active {
+  background-color: #314840;
+}
+
+.theme-dark .ofl-search-btn[disabled] {
+  background-color: #25282D !important;
+  color: #666A73 !important;
+}
+
+.theme-dark .flow-select:active {
+  background-color: #1F2126;
+  border-color: #5C7D72;
+}
+
+.theme-dark .flow-select-text {
+  color: #ECEEF2;
+}
+
+.theme-dark .flow-chevron {
+  border-right-color: #9A9EA6;
+  border-bottom-color: #9A9EA6;
+}
+
+.theme-dark .stage-switch,
+.theme-dark .theme-switch {
+  background-color: #17181B;
+  border-color: #2B2E34;
+}
+
+.theme-dark .stage-thumb,
+.theme-dark .theme-thumb {
+  background-color: #3C584F;
+}
+
+.theme-dark .stage-option,
+.theme-dark .theme-option {
+  color: #888D96;
+}
+
+.theme-dark .stage-option-active,
+.theme-dark .theme-option-active {
+  color: #F2F4F7;
+}
+
+.theme-dark .state-text,
+.theme-dark .ofl-empty-text,
+.theme-dark .subtle {
+  color: #7B7F88;
+}
+
+.theme-dark .error-msg {
+  color: #E58D85;
+}
+
+.theme-dark .error-detail {
+  color: #8A8E97;
+}
+
+.theme-dark .retry-btn {
+  color: #ECEEF2;
+  border-color: #34373F;
+}
+
+.theme-dark .instance-item {
+  background-color: #16171A;
+  border-color: #26282E;
+}
+
+.theme-dark .instance-item-expanded {
+  background-color: #1C1E23;
+  border-color: #383B44;
+}
+
+.theme-dark .title-name {
+  color: #ECEEF2;
+}
+
+.theme-dark .title-plan {
+  color: #A2A6AF;
+}
+
+.theme-dark .status-text {
+  color: #D4D7DE;
+}
+
+.theme-dark .time-group,
+.theme-dark .detail-trigger {
+  color: #8C9099;
+}
+
+.theme-dark .lamp-gray {
+  background-color: #8E929B;
+}
+
+.theme-dark .lamp-green {
+  background-color: #4CAF78;
+}
+
+.theme-dark .lamp-red {
+  background-color: #E06C62;
+}
+
+.theme-dark .detail-panel {
+  border-top-color: #272930;
+}
+
+.theme-dark .detail-instance-row {
+  background-color: #111215;
+  border-color: #282B31;
+}
+
+.theme-dark .detail-instance-val {
+  color: #C7CBD3;
+}
+
+.theme-dark .detail-btn-rerun {
+  background-color: #3C584F;
+  color: #F2F4F7;
+}
+
+.theme-dark .detail-btn-rerun:active {
+  background-color: #314840;
+}
+
+.theme-dark .detail-btn-rerun[disabled] {
+  background-color: #25282D !important;
+  color: #666A73 !important;
+}
+
+.theme-dark .detail-btn-success {
+  background-color: #1E2D28;
+  border-color: #2D433C;
+  color: #A9D1C1;
+}
+
+.theme-dark .detail-btn-success:active {
+  background-color: #263933;
+}
+
+.theme-dark .detail-btn-success[disabled] {
+  background-color: #1D1F24 !important;
+  border-color: #292C33 !important;
+  color: #5D616A !important;
+}
+
+.theme-dark .detail-btn-stop {
+  background-color: #2F1F1E;
+  border-color: #492E2C;
+  color: #E69A92;
+}
+
+.theme-dark .detail-btn-stop:active {
+  background-color: #3A2625;
+}
+
+.theme-dark .detail-btn-stop[disabled] {
+  background-color: #1D1F24 !important;
+  border-color: #292C33 !important;
+  color: #5D616A !important;
+}
+
+.theme-dark .conf-card {
+  background-color: #16171A;
+  border-color: #26282E;
+}
+
+.theme-dark .conf-header {
+  border-bottom-color: #25272D;
+}
+
+.theme-dark .conf-avatar {
+  background-color: #22302B;
+  color: #B7D4C9;
+}
+
+.theme-dark .conf-name,
+.theme-dark .conf-value,
+.theme-dark .conf-card-title {
+  color: #ECEEF2;
+}
+
+.theme-dark .conf-sub,
+.theme-dark .conf-label {
+  color: #888D96;
+}
+
+.theme-dark .conf-row {
+  border-bottom-color: #22242A;
+}
+
+.theme-dark .conf-logout-btn {
+  color: #B5B9C2;
+  border-color: #32353D;
+}
+
+.theme-dark .conf-logout-btn:active {
+  background-color: #1C1E23;
+}
+
+.theme-dark .bottom-tab-active {
+  background-color: #202C28;
+}
+
+.theme-dark .bottom-tab-text {
+  color: #7D818A;
+}
+
+.theme-dark .bottom-tab-active .bottom-tab-text {
+  color: #C2DCD1;
+}
+
+.theme-dark .pig-toast-mask {
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.theme-dark .pig-toast-card {
+  background-color: #1A1C20;
+  border-color: #2F323A;
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.45);
+}
+
+.theme-dark .pig-toast-text {
+  color: #ECEEF2;
 }

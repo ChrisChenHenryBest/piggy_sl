@@ -15,5 +15,11 @@
     "backgroundTextStyle": "dark"
   },
   "style": "v2",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "networkTimeout": {
+    "request": 60000
+  },
+  "usingComponents": {
+    "snowfall": "/components/snowfall/snowfall"
+  }
 }
