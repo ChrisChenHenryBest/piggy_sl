@@ -19,64 +19,12 @@ page {
   justify-content: center;
   padding-bottom: 12rpx;
   flex-shrink: 0;
-  overflow: visible;
-}
-
-.nav-pig-stage {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .nav-pig-logo {
   width: 72rpx;
   height: 62rpx;
   display: block;
-}
-
-.nav-santa-hat {
-  position: absolute;
-  top: -18rpx;
-  left: 13rpx;
-  width: 42rpx;
-  height: 30rpx;
-  transform: rotate(-16deg);
-  z-index: 5;
-  pointer-events: none;
-}
-
-.nav-hat-body {
-  position: absolute;
-  bottom: 5rpx;
-  left: 3rpx;
-  width: 0;
-  height: 0;
-  border-left: 16rpx solid transparent;
-  border-right: 18rpx solid transparent;
-  border-bottom: 24rpx solid #B8423B;
-}
-
-.nav-hat-brim {
-  position: absolute;
-  bottom: 2rpx;
-  left: 1rpx;
-  width: 38rpx;
-  height: 8rpx;
-  border-radius: 999rpx;
-  background-color: #ECEFF4;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.35);
-}
-
-.nav-hat-pom {
-  position: absolute;
-  top: -1rpx;
-  left: 16rpx;
-  width: 9rpx;
-  height: 9rpx;
-  border-radius: 50%;
-  background-color: #F4F7FB;
-  box-shadow: 0 0 6rpx rgba(244, 247, 251, 0.6);
 }
 
 /* 上方下拉框、start/end 开关与退出按钮 */
@@ -710,18 +658,198 @@ page {
   color: #6E6C66;
 }
 
-/* 底部 3 页签栏（北欧简约风格） */
+/* BGY-RLSE 顶部筛选状态栏与展开明细卡片样式 */
+.rlse-filter-bar {
+  flex: 1;
+  min-width: 0;
+  height: 74rpx;
+  padding: 0 24rpx;
+  background-color: #FCFBF8;
+  border: 2rpx solid #D8D2C7;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.rlse-filter-label {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #222524;
+  letter-spacing: 0.3rpx;
+}
+
+.rlse-filter-count {
+  margin-left: auto;
+  font-size: 22rpx;
+  color: #6E6C66;
+  background-color: #EFECE5;
+  padding: 2rpx 14rpx;
+  border-radius: 999rpx;
+}
+
+.rlse-meta-sep {
+  font-size: 22rpx;
+  color: #B5AFA5;
+}
+
+.rlse-meta-text {
+  font-size: 23rpx;
+  color: #6E6C66;
+}
+
+.rlse-actions {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.rlse-actions .detail-action-btn {
+  width: auto !important;
+  min-width: 0;
+  padding: 0 8rpx;
+}
+
+.rlse-btn-view {
+  flex: 1;
+  background-color: #EFECE5;
+  border-color: #DFD9CE;
+  color: #3E3D39;
+}
+
+.rlse-btn-view:active {
+  background-color: #E4DFD5;
+}
+
+.rlse-btn-recall {
+  flex: 1;
+  background-color: #F4EFE6;
+  border-color: #E3DACB;
+  color: #7A6340;
+}
+
+.rlse-btn-recall:active {
+  background-color: #EAE2D4;
+}
+
+.rlse-btn-recall[disabled] {
+  background-color: #EFECE5 !important;
+  border-color: #E4E0D8 !important;
+  color: #A09C93 !important;
+}
+
+.rlse-btn-approve {
+  flex: 1.1;
+  background-color: #E6ECE8;
+  border-color: #D2DDD6;
+  color: #2F423C;
+}
+
+.rlse-btn-approve:active {
+  background-color: #D8E3DC;
+}
+
+.rlse-btn-approve[disabled] {
+  background-color: #EFECE5 !important;
+  border-color: #E4E0D8 !important;
+  color: #A09C93 !important;
+}
+
+.rlse-btn-reject {
+  flex: 1;
+  background-color: #F1E7E4;
+  border-color: #E2CFC9;
+  color: #8F4B3E;
+}
+
+.rlse-btn-reject:active {
+  background-color: #E8D9D4;
+}
+
+.rlse-btn-reject[disabled] {
+  background-color: #EFECE5 !important;
+  border-color: #E4E0D8 !important;
+  color: #A09C93 !important;
+}
+
+.rlse-reject-body {
+  padding: 24rpx 28rpx 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.rlse-reject-pkg {
+  font-size: 24rpx;
+  color: #5C5A54;
+  word-break: break-all;
+}
+
+.rlse-reject-input {
+  width: 100%;
+  height: 82rpx;
+  line-height: 82rpx;
+  padding: 0 24rpx;
+  background-color: #F6F4EF;
+  border: 2rpx solid #D8D2C7;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  color: #222524;
+}
+
+.rlse-reject-error {
+  font-size: 22rpx;
+  color: #A65446;
+  margin-top: -8rpx;
+}
+
+.rlse-reject-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.rlse-reject-btn {
+  flex: 1;
+  width: auto !important;
+  min-width: 0;
+  height: 76rpx;
+  line-height: 72rpx;
+  font-size: 26rpx;
+  margin: 0;
+}
+
+.rlse-reject-confirm {
+  border-radius: 999rpx;
+}
+
+/* 预留空页签占位 */
+.tab-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-empty-text {
+  font-size: 26rpx;
+  color: #ACA79E;
+  letter-spacing: 2rpx;
+}
+
+/* 底部 4 页签栏（北欧简约风格） */
 .bottom-tabbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: 10rpx;
   padding: 16rpx 0 calc(18rpx + env(safe-area-inset-bottom));
   flex-shrink: 0;
 }
 
 .bottom-tab-item {
   flex: 1;
+  min-width: 0;
   height: 70rpx;
   border-radius: 999rpx;
   display: flex;
@@ -736,15 +864,130 @@ page {
 }
 
 .bottom-tab-text {
-  font-size: 24rpx;
+  font-size: 22rpx;
   font-weight: 500;
   color: #8C887F;
-  letter-spacing: 1rpx;
+  letter-spacing: 0.6rpx;
+  white-space: nowrap;
 }
 
 .bottom-tab-active .bottom-tab-text {
   color: #2F423C;
   font-weight: 600;
+}
+
+/* BGY-RLSE View 详情弹窗（北欧简约风，适配 light / dark） */
+.rlse-modal-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx 36rpx;
+  background-color: rgba(34, 37, 36, 0.28);
+}
+
+.rlse-modal-card {
+  width: 100%;
+  max-height: 78vh;
+  background-color: #FCFBF8;
+  border: 2rpx solid #DDD7CB;
+  border-radius: 28rpx;
+  box-shadow: 0 20rpx 48rpx rgba(34, 37, 36, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rlse-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 28rpx 28rpx 22rpx 32rpx;
+  border-bottom: 2rpx solid #EFECE5;
+  flex-shrink: 0;
+}
+
+.rlse-modal-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.rlse-modal-title {
+  font-size: 29rpx;
+  font-weight: 500;
+  color: #222524;
+  word-break: break-all;
+}
+
+.rlse-modal-close {
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 52rpx;
+  text-align: center;
+  font-size: 38rpx;
+  color: #8C887F;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rlse-modal-close:active {
+  background-color: #EFECE5;
+}
+
+.rlse-modal-scroll {
+  max-height: calc(78vh - 110rpx);
+  padding: 24rpx 28rpx 28rpx;
+}
+
+.rlse-modal-state {
+  padding: 64rpx 16rpx;
+  text-align: center;
+}
+
+.rlse-obj-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.rlse-obj-card {
+  background-color: #F6F4EF;
+  border: 2rpx solid #E6E1D8;
+  border-radius: 20rpx;
+  padding: 12rpx 24rpx;
+}
+
+.rlse-obj-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #EAE5DC;
+}
+
+.rlse-obj-row:last-child {
+  border-bottom: none;
+}
+
+.rlse-obj-label {
+  font-size: 23rpx;
+  color: #7A7770;
+  flex-shrink: 0;
+}
+
+.rlse-obj-val {
+  font-size: 24rpx;
+  color: #222524;
+  text-align: right;
+  word-break: break-all;
+  line-height: 1.45;
 }
 
 /* 微笑猪头成功提示弹窗（北欧简约暖白卡片） */
@@ -1039,6 +1282,104 @@ page {
   color: #7D818A;
 }
 
+.theme-dark .tab-empty-text {
+  color: #7B7F88;
+}
+
+.theme-dark .rlse-filter-bar {
+  background-color: #17181B;
+  border-color: #2B2E34;
+}
+
+.theme-dark .rlse-filter-label {
+  color: #ECEEF2;
+}
+
+.theme-dark .rlse-filter-count {
+  background-color: #23262C;
+  color: #B4B8C1;
+}
+
+.theme-dark .rlse-meta-text {
+  color: #9A9EA6;
+}
+
+.theme-dark .rlse-meta-sep {
+  color: #7D818A;
+}
+
+.theme-dark .rlse-btn-view {
+  background-color: #22252B;
+  border-color: #32363E;
+  color: #D4D7DE;
+}
+
+.theme-dark .rlse-btn-view:active {
+  background-color: #2B2F37;
+}
+
+.theme-dark .rlse-btn-recall {
+  background-color: #2A251D;
+  border-color: #41382B;
+  color: #DFC394;
+}
+
+.theme-dark .rlse-btn-recall:active {
+  background-color: #352F25;
+}
+
+.theme-dark .rlse-btn-recall[disabled] {
+  background-color: #1D1F24 !important;
+  border-color: #292C33 !important;
+  color: #5D616A !important;
+}
+
+.theme-dark .rlse-btn-approve {
+  background-color: #1E2D28;
+  border-color: #2D433C;
+  color: #A9D1C1;
+}
+
+.theme-dark .rlse-btn-approve:active {
+  background-color: #263933;
+}
+
+.theme-dark .rlse-btn-approve[disabled] {
+  background-color: #1D1F24 !important;
+  border-color: #292C33 !important;
+  color: #5D616A !important;
+}
+
+.theme-dark .rlse-btn-reject {
+  background-color: #2F1F1E;
+  border-color: #492E2C;
+  color: #E69A92;
+}
+
+.theme-dark .rlse-btn-reject:active {
+  background-color: #3A2625;
+}
+
+.theme-dark .rlse-btn-reject[disabled] {
+  background-color: #1D1F24 !important;
+  border-color: #292C33 !important;
+  color: #5D616A !important;
+}
+
+.theme-dark .rlse-reject-pkg {
+  color: #9A9EA6;
+}
+
+.theme-dark .rlse-reject-input {
+  background-color: #111215;
+  border-color: #2B2E34;
+  color: #ECEEF2;
+}
+
+.theme-dark .rlse-reject-error {
+  color: #E58D85;
+}
+
 .theme-dark .bottom-tab-active .bottom-tab-text {
   color: #C2DCD1;
 }
@@ -1055,4 +1396,44 @@ page {
 
 .theme-dark .pig-toast-text {
   color: #ECEEF2;
+}
+
+.theme-dark .rlse-modal-mask {
+  background-color: rgba(0, 0, 0, 0.62);
+}
+
+.theme-dark .rlse-modal-card {
+  background-color: #16171A;
+  border-color: #2C2F37;
+  box-shadow: 0 20rpx 48rpx rgba(0, 0, 0, 0.52);
+}
+
+.theme-dark .rlse-modal-header {
+  border-bottom-color: #25282F;
+}
+
+.theme-dark .rlse-modal-title,
+.theme-dark .rlse-obj-val {
+  color: #ECEEF2;
+}
+
+.theme-dark .rlse-modal-close {
+  color: #888D96;
+}
+
+.theme-dark .rlse-modal-close:active {
+  background-color: #24272E;
+}
+
+.theme-dark .rlse-obj-card {
+  background-color: #111215;
+  border-color: #262930;
+}
+
+.theme-dark .rlse-obj-row {
+  border-bottom-color: #202329;
+}
+
+.theme-dark .rlse-obj-label {
+  color: #888D96;
 }

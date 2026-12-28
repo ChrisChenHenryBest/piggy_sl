@@ -3,6 +3,19 @@ const { getTheme, setTheme, applyNativeBarTheme } = require('../../utils/theme')
 const { getLoginSessionInfo, logout } = require('../../services/auth');
 const { listProjectMembers } = require('../../services/batch');
 const {
+  PUBLISH_DEFAULT_CONFIG,
+  listPublishPackages,
+  getPublishPackageDetail,
+  recallPublishPackage,
+  approvePublishPackage,
+  rejectPublishPackage,
+  getPublishPackageStatus,
+  resolvePublishStatus,
+  normalizePackageObjectItems,
+  sortPackagesByApplyTimeDesc,
+  normalizePublishPackage
+} = require('../../services/publish');
+const {
   FLOW_OPTIONS,
   getBusinessIdByFlow,
   DEFAULT_TASK_SEARCH_PARAMS,
@@ -112,6 +125,36 @@ Page({
     oflRefreshing: false,
     oflErrorMsg: '',
 
+    // BGY-RLSE 待发布包列表状态
+    rlseLoaded: false,
+    rlsePackages: [],
+    rlseTotal: 0,
+    rlseCurrentPage: 0,
+    rlseHasMore: false,
+    rlseLoading: false,
+    rlseLoadingMore: false,
+    rlseRefreshing: false,
+    rlseErrorMsg: '',
+
+    // BGY-RLSE View 详情弹窗状态
+    rlseViewVisible: false,
+    rlseViewLoading: false,
+    rlseViewError: '',
+    rlseViewPackageId: '',
+    rlseViewPackageName: '',
+    rlseViewApplicant: '',
+    rlseViewItems: [],
+
+    // BGY-RLSE Reject 理由弹窗状态
+    rlseRejectVisible: false,
+    rlseRejectIndex: -1,
+    rlseRejectUniqueKey: '',
+    rlseRejectPackageId: '',
+    rlseRejectPackageName: '',
+    rlseRejectReason: '',
+    rlseRejectError: '',
+    rlseRejectSubmitting: false,
+
     // MY-CONF 账号信息（账户名、角色与主题切换）
     confLoading: false,
     confRefreshing: false,
@@ -130,6 +173,8 @@ Page({
 
   requestSeq: 0,
   oflRequestSeq: 0,
+  rlseRequestSeq: 0,
+  rlseViewSeq: 0,
   pigToastTimer: null,
 
   onLoad() {
@@ -162,6 +207,8 @@ Page({
     this.setData({ activeTab: tab });
     if (tab === 'BGY-OFL' && !this.data.oflLoaded) {
       this.loadOflInstances();
+    } else if (tab === 'BGY-RLSE' && !this.data.rlseLoaded) {
+      this.loadPublishPackages();
     } else if (tab === 'MY-CONF' && !this.data.confLoaded) {
       this.loadMyConf();
     }
@@ -239,6 +286,7 @@ Page({
   },
 
   onUnload() {
+    this._pageUnloaded = true;
     if (this.pigToastTimer) {
       clearTimeout(this.pigToastTimer);
       this.pigToastTimer = null;
@@ -949,8 +997,509 @@ Page({
     return { items: mergedItems, updatedTasks, hasMore };
   },
 
+  /* ======================================================
+   * BGY-RLSE 发布中心：待发布包列表 (publishStatus=WAIT)
+   * ====================================================== */
+  onRlseSearch() {
+    this.loadPublishPackages();
+  },
+
+  onRlseRetry() {
+    this.loadPublishPackages();
+  },
+
+  onRlseRefresh() {
+    this.setData({ rlseRefreshing: true });
+    this.loadPublishPackages({ silentLoading: true }).finally(() => {
+      this.setData({ rlseRefreshing: false });
+    });
+  },
+
+  async loadPublishPackages(options = {}) {
+    const seq = ++this.rlseRequestSeq;
+    const pageSize = PUBLISH_DEFAULT_CONFIG.pageSize;
+
+    if (!options.silentLoading) {
+      this.setData({
+        rlseLoaded: true,
+        rlseLoading: true,
+        rlseErrorMsg: '',
+        rlsePackages: [],
+        rlseTotal: 0,
+        rlseCurrentPage: 0,
+        rlseHasMore: false
+      });
+    } else {
+      this.setData({ rlseLoaded: true, rlseErrorMsg: '' });
+    }
+
+    try {
+      const res = await listPublishPackages({
+        publishStatus: PUBLISH_DEFAULT_CONFIG.publishStatus,
+        workspaceId: PUBLISH_DEFAULT_CONFIG.workspaceId,
+        currentPage: 1,
+        pageSize
+      });
+
+      if (seq !== this.rlseRequestSeq) return;
+
+      const { list, totalCount, totalPages } = extractPageInfo(res, pageSize);
+      const sorted = sortPackagesByApplyTimeDesc(
+        list.map((raw, idx) => normalizePublishPackage(raw, idx))
+      );
+      const items = sorted.map((pkg, idx) =>
+        Object.assign(pkg, {
+          uniqueKey: `rlse_${seq}_${pkg.uniqueKey}`,
+          animateIn: true,
+          animDelay: idx * 65
+        })
+      );
+
+      let hasMore = false;
+      if (list.length > 0) {
+        if (totalPages !== null) {
+          hasMore = 1 < totalPages;
+        } else if (totalCount !== null) {
+          hasMore = pageSize < totalCount;
+        } else {
+          hasMore = list.length >= pageSize;
+        }
+      }
+
+      this.setData({
+        rlsePackages: items,
+        rlseTotal: totalCount !== null ? totalCount : items.length,
+        rlseCurrentPage: 1,
+        rlseHasMore: hasMore,
+        rlseLoading: false,
+        rlseErrorMsg: ''
+      });
+    } catch (err) {
+      if (seq !== this.rlseRequestSeq) return;
+      if (!err.isAuthExpired) {
+        this.setData({
+          rlseLoading: false,
+          rlseErrorMsg: err.message || 'Load failed'
+        });
+      }
+    }
+  },
+
+  async onRlseLoadMore() {
+    if (
+      this.data.rlseLoading ||
+      this.data.rlseLoadingMore ||
+      !this.data.rlseHasMore
+    ) {
+      return;
+    }
+
+    const nextPage = this.data.rlseCurrentPage + 1;
+    const seq = this.rlseRequestSeq;
+    const pageSize = PUBLISH_DEFAULT_CONFIG.pageSize;
+
+    this.setData({ rlseLoadingMore: true });
+
+    try {
+      const res = await listPublishPackages({
+        publishStatus: PUBLISH_DEFAULT_CONFIG.publishStatus,
+        workspaceId: PUBLISH_DEFAULT_CONFIG.workspaceId,
+        currentPage: nextPage,
+        pageSize
+      });
+
+      if (seq !== this.rlseRequestSeq) return;
+
+      const { list, totalCount, totalPages } = extractPageInfo(res, pageSize);
+      const baseCount = this.data.rlsePackages.length;
+      const items = list.map((raw, idx) => {
+        const pkg = normalizePublishPackage(raw, baseCount + idx);
+        return Object.assign(pkg, {
+          uniqueKey: `rlse_${seq}_${nextPage}_${pkg.uniqueKey}`,
+          animateIn: false,
+          animDelay: 0
+        });
+      });
+
+      let hasMore = false;
+      if (list.length > 0) {
+        if (totalPages !== null) {
+          hasMore = nextPage < totalPages;
+        } else if (totalCount !== null) {
+          hasMore = nextPage * pageSize < totalCount;
+        } else {
+          hasMore = list.length >= pageSize;
+        }
+      }
+
+      const merged = sortPackagesByApplyTimeDesc(
+        this.data.rlsePackages.concat(items)
+      );
+      this.setData({
+        rlsePackages: merged,
+        rlseTotal: totalCount !== null ? totalCount : merged.length,
+        rlseCurrentPage: nextPage,
+        rlseHasMore: hasMore
+      });
+    } catch (err) {
+      if (seq !== this.rlseRequestSeq) return;
+      if (!err.isAuthExpired) {
+        wx.showToast({ title: err.message || 'Failed to load more', icon: 'none' });
+      }
+    } finally {
+      if (seq === this.rlseRequestSeq) {
+        this.setData({ rlseLoadingMore: false });
+      }
+    }
+  },
+
+  async onRlseView(e) {
+    const idx = e.currentTarget.dataset.index;
+    const item = (this.data.rlsePackages || [])[idx];
+    if (!item) return;
+
+    await this.openRlseViewModal(item.packageId, item.packageName, item.applyUserName);
+  },
+
+  async onRlseViewRetry() {
+    if (!this.data.rlseViewPackageId) return;
+    await this.openRlseViewModal(
+      this.data.rlseViewPackageId,
+      this.data.rlseViewPackageName,
+      this.data.rlseViewApplicant
+    );
+  },
+
+  async openRlseViewModal(packageId, packageName, fallbackApplicant) {
+    const seq = ++this.rlseViewSeq;
+    this.setData({
+      rlseViewVisible: true,
+      rlseViewLoading: true,
+      rlseViewError: '',
+      rlseViewPackageId: packageId || '',
+      rlseViewPackageName: packageName || 'Package Detail',
+      rlseViewApplicant: fallbackApplicant || '',
+      rlseViewItems: []
+    });
+
+    try {
+      const res = await getPublishPackageDetail(packageId);
+      if (seq !== this.rlseViewSeq) return;
+
+      const content = (res && res.content) || {};
+      const items = normalizePackageObjectItems(
+        content.packageItemResList,
+        content.applyUserName || fallbackApplicant
+      );
+
+      this.setData({
+        rlseViewPackageName: content.packageName || packageName || 'Package Detail',
+        rlseViewItems: items,
+        rlseViewLoading: false,
+        rlseViewError: ''
+      });
+    } catch (err) {
+      if (seq !== this.rlseViewSeq) return;
+      if (!err.isAuthExpired) {
+        this.setData({
+          rlseViewLoading: false,
+          rlseViewError: err.message || 'Failed to load detail'
+        });
+      } else {
+        this.setData({ rlseViewVisible: false, rlseViewLoading: false });
+      }
+    }
+  },
+
+  onCloseRlseView() {
+    this.rlseViewSeq += 1;
+    this.setData({
+      rlseViewVisible: false,
+      rlseViewLoading: false,
+      rlseViewError: ''
+    });
+  },
+
+  noop() {},
+
+  async onRlseRecall(e) {
+    const idx = e.currentTarget.dataset.index;
+    const item = (this.data.rlsePackages || [])[idx];
+    if (!item || item.recalling) return;
+
+    if (!item.packageId || item.packageId === '-') {
+      wx.showToast({ title: 'Missing packageId', icon: 'none' });
+      return;
+    }
+
+    const loadingKey = `rlsePackages[${idx}].recalling`;
+    this.setData({ [loadingKey]: true });
+
+    try {
+      const res = await recallPublishPackage(item.packageId);
+      const isOk =
+        res &&
+        res.success === true &&
+        String(res.code) === '0' &&
+        res.content === true;
+
+      if (isOk) {
+        this.showPigToast('Recall succeeded', 2200);
+        // 同步刷新该发布包最新状态（与浏览器撤回后的行为一致）
+        let nextStatus = 'CANCEL';
+        try {
+          const statusRes = await getPublishPackageStatus(item.packageId);
+          const list = Array.isArray(statusRes && statusRes.content) ? statusRes.content : [];
+          const matched = list.find((s) => s && String(s.packageId) === String(item.packageId));
+          if (matched && matched.publishStatus) {
+            nextStatus = matched.publishStatus;
+          }
+        } catch (statusErr) {
+          // 保持默认 CANCEL
+        }
+
+        const currentList = this.data.rlsePackages || [];
+        if (currentList[idx] && currentList[idx].uniqueKey === item.uniqueKey) {
+          const statusInfo = resolvePublishStatus(nextStatus);
+          this.setData({
+            [`rlsePackages[${idx}].publishStatus`]: nextStatus,
+            [`rlsePackages[${idx}].statusLabel`]: statusInfo.label,
+            [`rlsePackages[${idx}].lampClass`]: statusInfo.lampClass
+          });
+        }
+      } else {
+        wx.showToast({
+          title: (res && res.message) || 'Recall failed',
+          icon: 'none',
+          duration: 2200
+        });
+      }
+    } catch (err) {
+      if (!err.isAuthExpired) {
+        wx.showToast({
+          title: (err && err.message) || 'Recall failed',
+          icon: 'none',
+          duration: 2200
+        });
+      }
+    } finally {
+      const currentList = this.data.rlsePackages || [];
+      if (currentList[idx] && currentList[idx].uniqueKey === item.uniqueKey) {
+        this.setData({ [loadingKey]: false });
+      }
+    }
+  },
+
+  async onRlseApprove(e) {
+    const idx = e.currentTarget.dataset.index;
+    const item = (this.data.rlsePackages || [])[idx];
+    if (!item || item.approving) return;
+
+    if (!item.packageId || item.packageId === '-') {
+      wx.showToast({ title: 'Missing packageId', icon: 'none' });
+      return;
+    }
+
+    const loadingKey = `rlsePackages[${idx}].approving`;
+    this.setData({ [loadingKey]: true });
+
+    try {
+      const res = await approvePublishPackage(item.packageId);
+      const isOk =
+        res &&
+        res.success === true &&
+        String(res.code) === '0' &&
+        res.content === true;
+
+      if (isOk) {
+        this.showPigToast('Approve succeeded', 2200);
+        this.updateRlsePackageStatus(idx, item.uniqueKey, 'PUBLISHING');
+        this.pollRlsePackageStatus(item.packageId, item.uniqueKey, 0);
+      } else {
+        wx.showToast({
+          title: (res && res.message) || 'Approve failed',
+          icon: 'none',
+          duration: 2200
+        });
+      }
+    } catch (err) {
+      if (!err.isAuthExpired) {
+        wx.showToast({
+          title: (err && err.message) || 'Approve failed',
+          icon: 'none',
+          duration: 2200
+        });
+      }
+    } finally {
+      const currentList = this.data.rlsePackages || [];
+      if (currentList[idx] && currentList[idx].uniqueKey === item.uniqueKey) {
+        this.setData({ [loadingKey]: false });
+      }
+    }
+  },
+
+  updateRlsePackageStatus(fallbackIdx, uniqueKey, nextStatus) {
+    const list = this.data.rlsePackages || [];
+    let targetIdx = fallbackIdx;
+    if (!list[targetIdx] || list[targetIdx].uniqueKey !== uniqueKey) {
+      targetIdx = list.findIndex((p) => p && p.uniqueKey === uniqueKey);
+    }
+    if (targetIdx === -1) return;
+
+    const statusInfo = resolvePublishStatus(nextStatus);
+    this.setData({
+      [`rlsePackages[${targetIdx}].publishStatus`]: nextStatus,
+      [`rlsePackages[${targetIdx}].statusLabel`]: statusInfo.label,
+      [`rlsePackages[${targetIdx}].lampClass`]: statusInfo.lampClass
+    });
+  },
+
+  async pollRlsePackageStatus(packageId, uniqueKey, attempt) {
+    if (this._pageUnloaded) return;
+    if (attempt >= 6) return;
+
+    try {
+      const statusRes = await getPublishPackageStatus(packageId);
+      if (this._pageUnloaded) return;
+
+      const list = Array.isArray(statusRes && statusRes.content) ? statusRes.content : [];
+      const matched = list.find((s) => s && String(s.packageId) === String(packageId));
+      const status = matched && matched.publishStatus ? String(matched.publishStatus).toUpperCase() : '';
+
+      if (status) {
+        this.updateRlsePackageStatus(-1, uniqueKey, status);
+        if (status !== 'PUBLISHING' && status !== 'WAIT') {
+          return;
+        }
+      }
+    } catch (err) {
+      return;
+    }
+
+    setTimeout(() => {
+      this.pollRlsePackageStatus(packageId, uniqueKey, attempt + 1);
+    }, 2000);
+  },
+
+  onRlseReject(e) {
+    const idx = e.currentTarget.dataset.index;
+    const item = (this.data.rlsePackages || [])[idx];
+    if (!item || item.rejecting) return;
+
+    if (!item.packageId || item.packageId === '-') {
+      wx.showToast({ title: 'Missing packageId', icon: 'none' });
+      return;
+    }
+
+    this.setData({
+      rlseRejectVisible: true,
+      rlseRejectIndex: idx,
+      rlseRejectUniqueKey: item.uniqueKey,
+      rlseRejectPackageId: item.packageId,
+      rlseRejectPackageName: item.packageName,
+      rlseRejectReason: '',
+      rlseRejectError: '',
+      rlseRejectSubmitting: false
+    });
+  },
+
+  onRlseRejectReasonInput(e) {
+    this.setData({
+      rlseRejectReason: e.detail.value,
+      rlseRejectError: ''
+    });
+  },
+
+  onCloseRlseReject() {
+    if (this.data.rlseRejectSubmitting) return;
+    this.setData({
+      rlseRejectVisible: false,
+      rlseRejectError: ''
+    });
+  },
+
+  async onConfirmRlseReject() {
+    if (this.data.rlseRejectSubmitting) return;
+
+    const reason = String(this.data.rlseRejectReason || '').trim();
+    if (!reason) {
+      this.setData({ rlseRejectError: 'Please enter a reject reason' });
+      return;
+    }
+
+    const idx = this.data.rlseRejectIndex;
+    const uniqueKey = this.data.rlseRejectUniqueKey;
+    const packageId = this.data.rlseRejectPackageId;
+    const loadingKey = `rlsePackages[${idx}].rejecting`;
+
+    this.setData({
+      rlseRejectSubmitting: true,
+      rlseRejectError: '',
+      [loadingKey]: true
+    });
+
+    try {
+      const res = await rejectPublishPackage(packageId, reason);
+      const isOk =
+        res &&
+        res.success === true &&
+        String(res.code) === '0' &&
+        res.content === true;
+
+      if (isOk) {
+        this.setData({
+          rlseRejectVisible: false,
+          rlseRejectReason: '',
+          rlseRejectError: ''
+        });
+        this.showPigToast('Reject succeeded', 2200);
+
+        let nextStatus = 'REJECT';
+        try {
+          const statusRes = await getPublishPackageStatus(packageId);
+          const list = Array.isArray(statusRes && statusRes.content) ? statusRes.content : [];
+          const matched = list.find((s) => s && String(s.packageId) === String(packageId));
+          if (matched && matched.publishStatus) {
+            nextStatus = matched.publishStatus;
+          }
+        } catch (statusErr) {
+          // 保持默认 REJECT
+        }
+
+        const currentList = this.data.rlsePackages || [];
+        if (currentList[idx] && currentList[idx].uniqueKey === uniqueKey) {
+          const statusInfo = resolvePublishStatus(nextStatus);
+          this.setData({
+            [`rlsePackages[${idx}].publishStatus`]: nextStatus,
+            [`rlsePackages[${idx}].statusLabel`]: statusInfo.label,
+            [`rlsePackages[${idx}].lampClass`]: statusInfo.lampClass
+          });
+        }
+      } else {
+        this.setData({
+          rlseRejectError: (res && res.message) || 'Reject failed'
+        });
+      }
+    } catch (err) {
+      if (err.isAuthExpired) {
+        this.setData({ rlseRejectVisible: false });
+      } else {
+        this.setData({
+          rlseRejectError: (err && err.message) || 'Reject failed'
+        });
+      }
+    } finally {
+      const currentList = this.data.rlsePackages || [];
+      const updates = { rlseRejectSubmitting: false };
+      if (currentList[idx] && currentList[idx].uniqueKey === uniqueKey) {
+        updates[loadingKey] = false;
+      }
+      this.setData(updates);
+    }
+  },
+
   /**
-   * 点击列表项 / 右侧 more，展开或收起该任务更明细信息（同时支持 BGY-RT 与 BGY-OFL）
+   * 点击列表项 / 右侧 more，展开或收起该条详情（支持 BGY-RT、BGY-OFL 与 BGY-RLSE）
    */
   onToggleDetail(e) {
     const idx = e.currentTarget.dataset.index;

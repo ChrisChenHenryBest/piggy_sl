@@ -1,13 +1,6 @@
 <view class="home-page {{theme === 'dark' ? 'theme-dark' : ''}}">
   <view class="custom-nav" style="padding-top: {{navTop}}px; height: {{navBarHeight}}px;">
-    <view class="nav-pig-stage">
-      <view class="nav-santa-hat" wx:if="{{theme === 'dark'}}">
-        <view class="nav-hat-body"></view>
-        <view class="nav-hat-pom"></view>
-        <view class="nav-hat-brim"></view>
-      </view>
-      <image class="nav-pig-logo" src="/assets/icons/pig-logo.png" mode="aspectFit" />
-    </view>
+    <image class="nav-pig-logo" src="/assets/icons/pig-logo.png" mode="aspectFit" />
   </view>
 
   <!-- Tab 1: BGY-RT（实时任务流运维，保持原有全部功能不变） -->
@@ -291,7 +284,135 @@
     </scroll-view>
   </view>
 
-  <!-- Tab 3: MY-CONF（极简当前账号信息：账户名、角色、权限） -->
+  <!-- Tab 3: BGY-RLSE（发布中心 · 待发布包列表） -->
+  <view class="tab-pane {{activeTab === 'BGY-RLSE' ? '' : 'tab-pane-hidden'}}">
+    <view class="top-section">
+      <view class="rlse-filter-bar">
+        <view class="status-lamp lamp-gray"></view>
+        <text class="rlse-filter-label">Status: WAIT</text>
+        <text class="rlse-filter-count" wx:if="{{rlseLoaded && !rlseLoading && !rlseErrorMsg}}">{{rlseTotal}}</text>
+      </view>
+
+      <button
+        class="ofl-search-btn"
+        loading="{{rlseLoading}}"
+        disabled="{{rlseLoading}}"
+        bindtap="onRlseSearch"
+      >
+        Search
+      </button>
+    </view>
+
+    <view class="divider"></view>
+
+    <scroll-view
+      class="list-scroll"
+      scroll-y="true"
+      lower-threshold="80"
+      bindscrolltolower="onRlseLoadMore"
+      refresher-enabled="true"
+      refresher-triggered="{{rlseRefreshing}}"
+      bindrefresherrefresh="onRlseRefresh"
+    >
+      <view class="list-body">
+        <view wx:if="{{rlseLoading}}" class="state-box">
+          <text class="state-text">Loading packages...</text>
+        </view>
+
+        <view wx:elif="{{rlseErrorMsg}}" class="state-box">
+          <view class="error-msg">{{rlseErrorMsg}}</view>
+          <button class="btn-outline retry-btn" bindtap="onRlseRetry">Retry</button>
+        </view>
+
+        <view wx:elif="{{!rlsePackages.length}}" class="state-box">
+          <text class="state-text">No pending packages</text>
+        </view>
+
+        <block wx:else>
+          <view
+            class="instance-item {{item.expanded ? 'instance-item-expanded' : ''}} {{item.animateIn ? 'instance-item-enter' : ''}}"
+            style="{{item.animateIn ? 'animation-delay:' + item.animDelay + 'ms;' : ''}}"
+            wx:for="{{rlsePackages}}"
+            wx:key="uniqueKey"
+          >
+            <view class="instance-main" data-list="rlsePackages" data-index="{{index}}" bindtap="onToggleDetail">
+              <view class="instance-left">
+                <view class="instance-title">
+                  <text class="title-name" user-select="true">{{item.packageName}}</text>
+                </view>
+
+                <view class="instance-subtitle">
+                  <view class="status-group">
+                    <view class="status-lamp {{item.lampClass}}"></view>
+                    <text class="status-text">{{item.statusLabel}}</text>
+                    <text class="rlse-meta-sep">·</text>
+                    <text class="rlse-meta-text">{{item.applyUserName}}</text>
+                    <text class="rlse-meta-sep">·</text>
+                    <text class="rlse-meta-text">{{item.itemCount}} item(s)</text>
+                  </view>
+                  <view class="time-group mono">
+                    <text class="time-item">Apply:{{item.applyTimeStr}}</text>
+                    <text class="time-item" wx:if="{{item.publishTimeStr !== '-'}}">Publish:{{item.publishTimeStr}}</text>
+                  </view>
+                </view>
+              </view>
+
+              <view class="instance-right">
+                <text class="detail-trigger">{{item.expanded ? 'more ⌄' : 'more ›'}}</text>
+              </view>
+            </view>
+
+            <view class="detail-panel" wx:if="{{item.expanded}}">
+              <view class="rlse-actions">
+                <button
+                  class="detail-action-btn rlse-btn-view"
+                  data-index="{{index}}"
+                  catchtap="onRlseView"
+                >
+                  View
+                </button>
+                <button
+                  class="detail-action-btn rlse-btn-recall"
+                  loading="{{item.recalling}}"
+                  disabled="{{item.recalling}}"
+                  data-index="{{index}}"
+                  catchtap="onRlseRecall"
+                >
+                  Recall
+                </button>
+                <button
+                  class="detail-action-btn rlse-btn-approve"
+                  loading="{{item.approving}}"
+                  disabled="{{item.approving}}"
+                  data-index="{{index}}"
+                  catchtap="onRlseApprove"
+                >
+                  Approve
+                </button>
+                <button
+                  class="detail-action-btn rlse-btn-reject"
+                  loading="{{item.rejecting}}"
+                  disabled="{{item.rejecting}}"
+                  data-index="{{index}}"
+                  catchtap="onRlseReject"
+                >
+                  Reject
+                </button>
+              </view>
+            </view>
+          </view>
+
+          <view class="footer-status">
+            <text wx:if="{{rlseLoadingMore}}" class="subtle">Loading page {{rlseCurrentPage + 1}}...</text>
+            <text wx:elif="{{rlseHasMore}}" class="subtle">Scroll for more</text>
+            <text wx:else class="subtle">All loaded ({{rlsePackages.length}})</text>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- Tab 4: MY-CONF（极简当前账号信息：账户名、角色、主题） -->
   <view class="tab-pane {{activeTab === 'MY-CONF' ? '' : 'tab-pane-hidden'}}">
     <view class="divider"></view>
     <scroll-view
@@ -361,7 +482,7 @@
     </scroll-view>
   </view>
 
-  <!-- 底部 3 页签导航栏 -->
+  <!-- 底部 4 页签导航栏 -->
   <view class="divider"></view>
   <view class="bottom-tabbar">
     <view
@@ -379,11 +500,110 @@
       <text class="bottom-tab-text">BGY-OFL</text>
     </view>
     <view
+      class="bottom-tab-item {{activeTab === 'BGY-RLSE' ? 'bottom-tab-active' : ''}}"
+      data-tab="BGY-RLSE"
+      bindtap="onSwitchTab"
+    >
+      <text class="bottom-tab-text">BGY-RLSE</text>
+    </view>
+    <view
       class="bottom-tab-item {{activeTab === 'MY-CONF' ? 'bottom-tab-active' : ''}}"
       data-tab="MY-CONF"
       bindtap="onSwitchTab"
     >
       <text class="bottom-tab-text">MY-CONF</text>
+    </view>
+  </view>
+
+  <!-- BGY-RLSE View 详情弹窗：仅展示 5 个英文项 -->
+  <view class="rlse-modal-mask" wx:if="{{rlseViewVisible}}" bindtap="onCloseRlseView">
+    <view class="rlse-modal-card" catchtap="noop">
+      <view class="rlse-modal-header">
+        <view class="rlse-modal-title-wrap">
+          <text class="rlse-modal-title">{{rlseViewPackageName}}</text>
+        </view>
+        <view class="rlse-modal-close" bindtap="onCloseRlseView">×</view>
+      </view>
+
+      <scroll-view class="rlse-modal-scroll" scroll-y="true">
+        <view wx:if="{{rlseViewLoading}}" class="rlse-modal-state">
+          <text class="state-text">Loading...</text>
+        </view>
+
+        <view wx:elif="{{rlseViewError}}" class="rlse-modal-state">
+          <view class="error-msg">{{rlseViewError}}</view>
+          <button class="btn-outline retry-btn" bindtap="onRlseViewRetry">Retry</button>
+        </view>
+
+        <view wx:elif="{{!rlseViewItems.length}}" class="rlse-modal-state">
+          <text class="state-text">No objects</text>
+        </view>
+
+        <view wx:else class="rlse-obj-list">
+          <view class="rlse-obj-card" wx:for="{{rlseViewItems}}" wx:key="subKey">
+            <view class="rlse-obj-row">
+              <text class="rlse-obj-label">Object Name</text>
+              <text class="rlse-obj-val mono" user-select="true">{{item.objectName}}</text>
+            </view>
+            <view class="rlse-obj-row">
+              <text class="rlse-obj-label">Object Type</text>
+              <text class="rlse-obj-val" user-select="true">{{item.objectType}}</text>
+            </view>
+            <view class="rlse-obj-row">
+              <text class="rlse-obj-label">Business Flow</text>
+              <text class="rlse-obj-val mono" user-select="true">{{item.businessFlow}}</text>
+            </view>
+            <view class="rlse-obj-row">
+              <text class="rlse-obj-label">Applicant</text>
+              <text class="rlse-obj-val" user-select="true">{{item.applicant}}</text>
+            </view>
+            <view class="rlse-obj-row">
+              <text class="rlse-obj-label">Modify Time</text>
+              <text class="rlse-obj-val mono" user-select="true">{{item.modifyTime}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- BGY-RLSE Reject 理由填写弹窗 -->
+  <view class="rlse-modal-mask" wx:if="{{rlseRejectVisible}}" bindtap="onCloseRlseReject">
+    <view class="rlse-modal-card" catchtap="noop">
+      <view class="rlse-modal-header">
+        <view class="rlse-modal-title-wrap">
+          <text class="rlse-modal-title">Reject Package</text>
+        </view>
+        <view class="rlse-modal-close" bindtap="onCloseRlseReject">×</view>
+      </view>
+
+      <view class="rlse-reject-body">
+        <view class="rlse-reject-pkg mono" user-select="true">{{rlseRejectPackageName}}</view>
+        <input
+          class="rlse-reject-input"
+          type="text"
+          placeholder="Enter reject reason"
+          placeholder-class="ofl-search-placeholder"
+          value="{{rlseRejectReason}}"
+          bindinput="onRlseRejectReasonInput"
+          confirm-type="done"
+          bindconfirm="onConfirmRlseReject"
+          focus="{{rlseRejectVisible}}"
+        />
+        <view class="rlse-reject-error" wx:if="{{rlseRejectError}}">{{rlseRejectError}}</view>
+
+        <view class="rlse-reject-actions">
+          <button class="btn-outline rlse-reject-btn" bindtap="onCloseRlseReject">Cancel</button>
+          <button
+            class="detail-action-btn rlse-btn-reject rlse-reject-btn rlse-reject-confirm"
+            loading="{{rlseRejectSubmitting}}"
+            disabled="{{rlseRejectSubmitting}}"
+            bindtap="onConfirmRlseReject"
+          >
+            Confirm
+          </button>
+        </view>
+      </view>
     </view>
   </view>
 
@@ -394,7 +614,4 @@
       <text class="pig-toast-text">{{pigToastText}}</text>
     </view>
   </view>
-
-  <!-- 黑夜主题下雪与底部薄积雪 -->
-  <snowfall wx:if="{{theme === 'dark'}}" />
 </view>
